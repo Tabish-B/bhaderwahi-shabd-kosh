@@ -1,0 +1,42 @@
+{% extends "lexicon/base.html" %}
+{% block content %}
+<section class="hero">
+    <div class="shell hero-inner">
+        <p class="hero-caption" lang="hi">शब्दकोश</p>
+        <h1>Bhaderwahi<br>Shabd Kosh</h1>
+        <p class="hero-description">Explore Bhaderwahi words, their meanings, and how they sound in recorded speech.</p>
+        <form class="search" method="get" action="{% url 'home' %}#browse" role="search">
+            <label class="sr-only" for="dictionary-search">Search the dictionary</label>
+            <input type="search" id="dictionary-search" name="q" value="{{ query }}" maxlength="150" placeholder="Search in Devanagari, Hindi, English, or IPA">
+            <button type="submit">Search</button>
+        </form>
+    </div>
+</section>
+<section class="shell section" id="browse" aria-labelledby="browse-title">
+    <div class="section-heading">
+        <h2 id="browse-title">{% if query %}Search results{% else %}Browse the dictionary{% endif %}</h2>
+        <span>{{ page.paginator.count }} {% if query %}result{{ page.paginator.count|pluralize }}{% else %}published entr{{ total|pluralize:"y,ies" }}{% endif %}</span>
+    </div>
+    {% if query %}<p class="subtle">Results for “{{ query }}” · <a href="{% url 'home' %}#browse">Clear search</a></p>{% endif %}
+    {% if page.object_list %}
+        <ul class="word-grid">
+            {% for entry in page %}
+                <li><a class="word-card" href="{% url 'entry_detail' entry.pk %}">
+                    <span class="word-title"><span lang="bhd-Deva">{{ entry.headword }}</span><span aria-hidden="true">↗</span></span>
+                    {% if entry.ipa %}<span class="ipa">{{ entry.ipa }}</span>{% endif %}
+                    <span lang="hi">{{ entry.meaning_hi|truncatechars:110 }}</span>
+                </a></li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <div class="empty">
+            {% if query %}
+                <h3>No matching words</h3><p>Try a different spelling, meaning, or IPA transcription.</p>
+            {% else %}
+                <h3>Entries are on the way</h3><p>Reviewed words and examples will appear here as the dictionary grows.</p>
+            {% endif %}
+        </div>
+    {% endif %}
+    {% include "lexicon/pagination.html" %}
+</section>
+{% endblock %}

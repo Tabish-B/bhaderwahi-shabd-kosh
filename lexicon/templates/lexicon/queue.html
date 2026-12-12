@@ -1,0 +1,21 @@
+{% extends "lexicon/base.html" %}
+{% block title %}Review queue | Bhaderwahi Shabd Kosh{% endblock %}
+{% block content %}
+<div class="shell section">
+    {% include "lexicon/staff_nav.html" %}
+    <h1>Review queue</h1>
+    <form class="filters" method="get">
+        <label>Status <select name="status">{% for key, label in statuses %}<option value="{{ key }}" {% if key == state %}selected{% endif %}>{{ label }}</option>{% endfor %}</select></label>
+        <label>Recording <select name="recording"><option value="">All recordings</option>{% for source in recordings %}<option value="{{ source.code }}" {% if source.code == recording %}selected{% endif %}>{{ source.code }}</option>{% endfor %}</select></label>
+        <button>Apply filters</button>
+    </form>
+    <ul class="result-list">
+        {% for item in page %}
+            <li><a href="{% url 'review' item.pk %}"><strong lang="bhd-Deva">{{ item.token }}</strong><span>{{ item.segment.text|truncatechars:110 }}</span><span class="subtle">{{ item.recording.code }}</span><span aria-hidden="true">→</span></a></li>
+        {% empty %}
+            <li class="empty">No candidates match these filters.</li>
+        {% endfor %}
+    </ul>
+    {% include "lexicon/pagination.html" %}
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends "lexicon/base.html" %}
+{% block title %}Editor workspace | Bhaderwahi Shabd Kosh{% endblock %}
+{% block content %}
+<div class="shell section">
+    {% include "lexicon/staff_nav.html" %}
+    <h1>Editor workspace</h1>
+    <div class="stats">
+        <a href="{% url 'queue' %}"><strong>{{ pending }}</strong> candidates to review</a>
+        <a href="{% url 'editor_entries' %}"><strong>{{ published }}</strong> published entries</a>
+    </div>
+    <section class="section">
+        <div class="section-heading"><h2>Recordings</h2><a class="button" href="{% url 'ingest' %}">Import EAF</a></div>
+        {% for recording in recordings %}
+            <div class="recording">
+                <div><strong>{{ recording.code }}</strong><p class="subtle">{{ recording.current_import.filename }}</p></div>
+                <form method="post" action="{% url 'recording_audio' recording.pk %}">
+                    {% csrf_token %}
+                    <label><input type="checkbox" name="public_audio" value="yes" {% if recording.public_audio %}checked{% endif %}> Audio cleared for public examples</label>
+                    <button class="outline">Save</button>
+                </form>
+            </div>
+        {% empty %}
+            <p class="empty">Import a recording and its annotation file to start the review queue.</p>
+        {% endfor %}
+    </section>
+</div>
+{% endblock %}

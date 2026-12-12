@@ -1,0 +1,36 @@
+# Bhaderwahi Shabd Kosh
+
+A listening dictionary of Bhaderwahi. Visitors can search reviewed words and hear cleared clips. Editors can repeatedly import ELAN annotations, review candidates against their recordings, and link each occurrence to a dictionary entry.
+
+## Run locally
+
+Requires Python 3.10+ and FFmpeg with `ffprobe` and MP3 encoding support.
+
+```sh
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+python manage.py migrate
+python manage.py createsuperuser
+python manage.py runserver
+```
+
+Open `http://127.0.0.1:8000/`. Sign in through **Editor sign in**. To give a colleague their own login, use the Django administration at `/admin/` to add a user and enable **Staff status**. Staff accounts can use the dictionary workspace. Administration of users requires a superuser or Django user-management permissions.
+
+## Import and review
+
+1. In **Import EAF**, enter a stable recording ID and upload the EAF and its matching audio. Enter the exact Devanagari and optional IPA tier names, or use a saved preset. Select word alignment only when the timestamps isolate individual words.
+2. Open a candidate in the **Review queue**. Listen to its segment and check both tiers. Link an existing entry or create a draft with the Hindi meaning, optional English meaning, IPA, part of speech, and variants.
+3. Publish reviewed entries from **Entries**. Enable any reviewed example on its review page. To make examples playable by visitors, enable public audio for their recording in the workspace. The public endpoint serves only the annotated clip.
+4. Import new recordings under new IDs. For a corrected EAF, reuse the recording ID and omit the audio upload. An already imported EAF with the same mapping creates no duplicate batch. A correction preserves entry links for candidates whose annotation ID, token, and repetition number still match. Changed candidates return to review and removed candidates drop out of the active queue. Historical segment text, timing, and IPA are kept in the database.
+5. Download reviewed vocabulary and recording/annotation references via **Export CSV** in the workspace.
+
+The importer supports a single standard ELAN annotation document with both tiers or separate Devanagari and IPA EAFs on the same audio timeline. It pairs IPA by an explicit annotation reference within one document, or by a unique exact time interval. Ambiguous or unmatched IPA is left blank. For sentence-level tiers, the importer proposes tokens and retains each full source segment as evidence. Reviewers enter word-level IPA themselves where the source only has sentence-level IPA.
+
+## Data and hosting
+
+The app starts with an empty dictionary. SQLite and uploaded audio live below the Git-ignored `data/` directory by default. Back up that directory to preserve both dictionary data and recordings. Use `SHABDKOSH_DATA_DIR` to point to persistent storage. Keep the recordings directory outside any public file server.
+
+For hosting, set `DJANGO_DEBUG=0`, `DJANGO_SECRET_KEY`, and `DJANGO_ALLOWED_HOSTS` (comma-separated hosts), run migrations and `collectstatic`, and serve the WSGI app over HTTPS with the collected static files. If needed, configure `DJANGO_CSRF_TRUSTED_ORIGINS` with comma-separated trusted origins. The built-in development server is for local testing.
+
+Run the automated checks with `python manage.py test`.

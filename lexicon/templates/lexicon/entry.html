@@ -1,0 +1,42 @@
+{% extends "lexicon/base.html" %}
+{% block title %}{{ entry.headword }} | Bhaderwahi Shabd Kosh{% endblock %}
+{% block content %}
+<article class="shell section">
+    <a class="back" href="{% url 'home' %}#browse">← Browse words</a>
+    <header class="entry-header">
+        <h1 lang="bhd-Deva">{{ entry.headword }}</h1>
+        {% if entry.ipa %}<p class="ipa">{{ entry.ipa }}</p>{% endif %}
+        {% if entry.part_of_speech %}<span class="tag">{{ entry.part_of_speech }}</span>{% endif %}
+    </header>
+    <div class="entry-body">
+        <section>
+            <h2>Hindi meaning</h2>
+            <div lang="hi">{{ entry.meaning_hi|linebreaks }}</div>
+            {% if entry.meaning_en %}
+                <h2>English meaning</h2>
+                {{ entry.meaning_en|linebreaks }}
+            {% endif %}
+            {% if entry.variants %}
+                <h2>Variants</h2><div lang="bhd-Deva">{{ entry.variants|linebreaks }}</div>
+            {% endif %}
+        </section>
+        {% if examples %}
+            <section>
+                <h2>Recorded examples</h2>
+                {% for item in examples %}
+                    <div class="example">
+                        <p lang="bhd-Deva">{{ item.segment.text }}</p>
+                        {% if item.segment.ipa %}<p class="ipa">{{ item.segment.ipa }}</p>{% endif %}
+                        {% if item.example_translation %}<p lang="hi">{{ item.example_translation }}</p>{% endif %}
+                        {% if item.recording.public_audio %}
+                            <button class="audio-button" type="button" data-clip="{% url 'play' item.pk %}">
+                                {% if item.segment.batch.word_aligned %}Hear the word{% else %}Hear the segment{% endif %}
+                            </button>
+                        {% endif %}
+                    </div>
+                {% endfor %}
+            </section>
+        {% endif %}
+    </div>
+</article>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "lexicon/base.html" %}
+{% block title %}Edit entries | Bhaderwahi Shabd Kosh{% endblock %}
+{% block content %}
+<div class="shell section">
+    {% include "lexicon/staff_nav.html" %}
+    <div class="section-heading"><h1>Dictionary entries</h1><a class="button" href="{% url 'new_entry' %}">New entry</a></div>
+    <form class="search small-search" method="get" role="search">
+        <label for="editor-search" class="sr-only">Search entries</label>
+        <input type="search" id="editor-search" name="q" value="{{ query }}" maxlength="150" placeholder="Search entries">
+        <button>Search</button>
+    </form>
+    <ul class="result-list">
+        {% for entry in page %}
+            <li><a href="{% url 'edit_entry' entry.pk %}"><strong lang="bhd-Deva">{{ entry.headword }}</strong><span lang="hi">{{ entry.meaning_hi|truncatechars:110 }}</span><span class="tag">{{ entry.published|yesno:"Published,Draft" }}</span><span aria-hidden="true">→</span></a></li>
+        {% empty %}
+            <li class="empty">No entries found.</li>
+        {% endfor %}
+    </ul>
+    {% include "lexicon/pagination.html" %}
+</div>
+{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "lexicon/base.html" %}
+{% block title %}Import EAF | Bhaderwahi Shabd Kosh{% endblock %}
+{% block content %}
+<div class="shell section">
+    {% include "lexicon/staff_nav.html" %}
+    <h1>Import ELAN annotations</h1>
+    <p class="subtle">Upload an EAF for the recording. Add a separate IPA EAF if your transcriptions are in two files.</p>
+    <form class="panel form" method="post" enctype="multipart/form-data">
+        {% csrf_token %}
+        {{ form.as_div }}
+        <datalist id="eaf-tiers"></datalist>
+        <datalist id="ipa-tiers"></datalist>
+        <p id="tier-status" class="subtle" role="status"></p>
+        <button>Import candidates</button>
+    </form>
+</div>
+{% endblock %}

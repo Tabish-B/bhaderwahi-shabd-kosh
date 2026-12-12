@@ -1,0 +1,14 @@
+{% extends "lexicon/base.html" %}
+{% block title %}{% if entry %}Edit {{ entry.headword }}{% else %}New entry{% endif %} | Bhaderwahi Shabd Kosh{% endblock %}
+{% block content %}
+<div class="shell section">
+    {% include "lexicon/staff_nav.html" %}
+    {% if item %}<a class="back" href="{% url 'review' item.pk %}">← Source annotation</a>{% endif %}
+    <h1>{% if entry %}Edit dictionary entry{% else %}New dictionary entry{% endif %}</h1>
+    <form class="panel form" method="post">
+        {% csrf_token %}
+        {{ form.as_div }}
+        <button>Save entry</button>
+    </form>
+</div>
+{% endblock %}

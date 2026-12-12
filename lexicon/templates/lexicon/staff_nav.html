@@ -1,0 +1,8 @@
+<nav class="staff-nav" aria-label="Editor workspace">
+    <a href="{% url 'workspace' %}">Overview</a>
+    <a href="{% url 'ingest' %}">Import EAF</a>
+    <a href="{% url 'queue' %}">Review queue</a>
+    <a href="{% url 'editor_entries' %}">Entries</a>
+    <a href="{% url 'export' %}">Export CSV</a>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link-button">Sign out</button></form>
+</nav>

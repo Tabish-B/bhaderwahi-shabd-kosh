@@ -1,0 +1,45 @@
+{% extends "lexicon/base.html" %}
+{% block title %}Review {{ item.token }} | Bhaderwahi Shabd Kosh{% endblock %}
+{% block content %}
+<div class="shell section">
+    {% include "lexicon/staff_nav.html" %}
+    <a class="back" href="{% url 'queue' %}?recording={{ item.recording.code }}">← Review queue</a>
+    <h1 lang="bhd-Deva">{{ item.token }}</h1>
+    <div class="review-layout">
+        <section class="panel">
+            <h2>Source annotation</h2>
+            <p class="subtle">{{ item.recording.code }} · {{ item.segment.annotation_id }} · {{ item.segment.start_ms }}–{{ item.segment.end_ms }} ms</p>
+            <dl class="source-text">
+                <dt>Devanagari</dt><dd lang="bhd-Deva">{{ item.segment.text }}</dd>
+                <dt>IPA</dt><dd class="ipa">{{ item.segment.ipa|default:"No unambiguous IPA match" }}</dd>
+            </dl>
+            <button class="audio-button" type="button" data-clip="{% url 'play' item.pk %}">
+                {% if item.segment.batch.word_aligned %}Hear the word{% else %}Hear the segment{% endif %}
+            </button>
+            {% if item.entry_id %}<p>Current entry <a href="{% url 'edit_entry' item.entry_id %}">{{ item.entry.headword }}</a></p>{% endif %}
+        </section>
+        <section class="panel">
+            <h2>Link a dictionary entry</h2>
+            <form class="search small-search" method="get" role="search">
+                <label for="match-search" class="sr-only">Find an existing entry</label>
+                <input type="search" id="match-search" name="q" value="{{ query }}" maxlength="150">
+                <button>Find</button>
+            </form>
+            {% if matches %}
+                <ul class="matches">
+                    {% for entry in matches %}
+                        <li><a href="?q={{ query|urlencode }}&amp;entry={{ entry.pk }}" data-entry="{{ entry.pk }}">Use #{{ entry.pk }} · <span lang="bhd-Deva">{{ entry.headword }}</span> · {{ entry.meaning_hi|truncatechars:55 }}</a></li>
+                    {% endfor %}
+                </ul>
+            {% else %}<p class="subtle">No matching dictionary entries.</p>{% endif %}
+            <p><a href="{% url 'new_entry' %}?occurrence={{ item.pk }}">Create a dictionary entry</a></p>
+            <form method="post" class="form">
+                {% csrf_token %}
+                {{ form.as_div }}
+                {% if not item.recording.public_audio %}<p class="subtle">The recording’s audio remains private until enabled in the workspace.</p>{% endif %}
+                <div class="actions"><button name="action" value="link">Save review</button><button class="outline" name="action" value="skip">Set aside</button></div>
+            </form>
+        </section>
+    </div>
+</div>
+{% endblock %}
