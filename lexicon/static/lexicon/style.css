@@ -167,11 +167,16 @@ a.page-control:hover { border-color: var(--accent); }
 .page-links .page-number { min-width: 2.65rem; font-variant-numeric: tabular-nums; }
 .page-number[aria-current="page"] { color: #fff; background: var(--accent-dark); border-color: var(--accent-dark); }
 .browse-pagination .page-jump { margin: 0 0 0 auto; }
+.back-to-top-dock {
+    position: sticky;
+    bottom: 0;
+    height: 0;
+    z-index: 4;
+}
 .back-to-top {
-    position: fixed;
+    position: absolute;
     inset-inline-end: max(1rem, env(safe-area-inset-right));
     bottom: max(1rem, env(safe-area-inset-bottom));
-    z-index: 4;
     display: grid;
     place-items: center;
     width: 2.75rem;
