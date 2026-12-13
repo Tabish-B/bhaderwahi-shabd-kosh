@@ -40,7 +40,12 @@ function showWord(entries) {
     const header = element("header", { className: "entry-header" });
     header.append(element("h1", { text: entry.headword, lang: "bhd-Deva" }));
     appendSpelling(header, entry);
-    if (entry.ipa) header.append(element("p", { text: entry.ipa, className: "ipa" }));
+    const transcription = element("p", { className: "pronunciation-ipa" });
+    transcription.append(element("span", { text: "IPA" }), element("span", {
+        text: entry.ipa || "Pending review",
+        className: entry.ipa ? "ipa" : "subtle",
+    }));
+    header.append(transcription);
     if (entry.part_of_speech) header.append(element("span", { text: entry.part_of_speech, className: "tag" }));
 
     if (entry.voice === `${entry.id}.mp3`) {

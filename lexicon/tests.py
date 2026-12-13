@@ -15,6 +15,7 @@ from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
 from .elan import Eaf, ImportProblem
+from .management.commands.backfill_ipa import aligned_word_ipa
 from .models import EafImport, Entry, Occurrence, Recording, TierPreset
 
 
@@ -221,6 +222,14 @@ class DictionaryWorkflowTests(TestCase):
 
 
 class DictionaryBrowseTests(TestCase):
+    def test_tier_two_alignment_skips_mixed_script_and_unequal_segments(self):
+        source = "“अचार” teacher ज़ह शुकातन।"
+        tier_two = "əcɑːrə teacher ज़ɦə ɕukɑːt̪ənə"
+        self.assertEqual(list(aligned_word_ipa(source, tier_two)), [
+            ("अचार", "əcɑːrə"), ("शुकातन", "ɕukɑːt̪ənə"),
+        ])
+        self.assertEqual(list(aligned_word_ipa("अचार शुकातन", "əcɑːrə")), [])
+
     def test_browse_filters_combine_and_keep_conjuncts_separate(self):
         for word in ("अचार", "काला", "क्षमा", "ज्ञानी", "किरण"):
             Entry.objects.create(headword=word, published=True)

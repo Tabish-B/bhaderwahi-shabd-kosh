@@ -68,6 +68,8 @@ p { margin: .65em 0 1em; }
     .entry-header h1 { background: linear-gradient(155deg, #1e2844 7%, #683035 56%, #a64230 96%); background-clip: text; color: transparent; }
 }
 .entry-header .ipa { font-size: 1.3rem; }
+.pronunciation-ipa { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem .65rem; }
+.pronunciation-ipa > :first-child { font-size: .8rem; font-weight: 700; }
 .entry-body, .review-layout { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); align-items: start; gap: 1rem 2rem; }
 .entry-body { padding-top: 2rem; }
 .example { padding: .9rem 1.15rem; margin-bottom: .75rem; }

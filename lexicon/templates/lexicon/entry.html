@@ -6,7 +6,10 @@
     <header class="entry-header">
         <h1 lang="bhd-Deva">{{ entry.headword }}</h1>
         {% if entry.spelling %}<span class="tag">{{ entry.get_spelling_display }}</span>{% endif %}
-        {% if entry.ipa %}<p class="ipa">{{ entry.ipa }}</p>{% endif %}
+        <p class="pronunciation-ipa">
+            <span>IPA</span>
+            {% if entry.ipa %}<span class="ipa">{{ entry.ipa }}</span>{% else %}<span class="subtle">Pending review</span>{% endif %}
+        </p>
         {% if entry.part_of_speech %}<span class="tag">{{ entry.part_of_speech }}</span>{% endif %}
         {% if entry.voice and entry.voice_public %}
             <div class="pronunciation">
