@@ -12,6 +12,7 @@ from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.http import urlencode
+from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
 from .audio import clip, probe, word_voice
@@ -21,7 +22,8 @@ from .forms import EntryForm, ImportForm, ReviewForm
 from .models import Entry, Occurrence, Recording, TierPreset, canonical
 
 
-staff = staff_member_required(login_url="login")
+def staff(view):
+    return never_cache(staff_member_required(view, login_url="login"))
 
 
 def search_entries(entries, query):
@@ -277,7 +279,10 @@ def edit_entry(request, pk=None):
             if request.POST.get("continue"):
                 return redirect("edit_entry", pk=saved.pk)
             return redirect("editor_entries")
-    return render(request, "lexicon/edit_entry.html", {"entry": entry, "item": item, "form": form})
+    linked_sources = entry.occurrences.filter(active=True).select_related("recording", "segment")[:5] if entry else []
+    return render(request, "lexicon/edit_entry.html", {
+        "entry": entry, "item": item, "form": form, "linked_sources": linked_sources,
+    })
 
 
 @staff

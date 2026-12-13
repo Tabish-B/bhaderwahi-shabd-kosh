@@ -17,7 +17,7 @@
             <nav aria-label="Main">
                 <a href="{% url 'home' %}#browse">Browse</a>
                 {% if user.is_staff %}
-                    <a href="{% url 'workspace' %}">Editor workspace</a>
+                    <a href="{% url 'editor_entries' %}">Editor workspace</a>
                 {% else %}
                     <a href="{% url 'login' %}">Editor sign in</a>
                 {% endif %}
@@ -31,7 +31,20 @@
         {% block content %}{% endblock %}
     </main>
     <footer class="site-footer">
-        <div class="shell"><span>Bhaderwahi Shabd Kosh</span><span>A listening dictionary of Bhaderwahi</span></div>
+        <div class="shell">
+            <div class="footer-identity">
+                <strong>Bhaderwahi Shabd Kosh</strong>
+                <span>Bhaderwahi language documentation · DST–SHRI</span>
+            </div>
+            <nav aria-label="Footer">
+                <a href="{% url 'home' %}#browse">Browse words</a>
+                {% if user.is_staff %}
+                    <a href="{% url 'editor_entries' %}">Editor workspace</a>
+                {% else %}
+                    <a href="{% url 'login' %}">Staff sign-in</a>
+                {% endif %}
+            </nav>
+        </div>
     </footer>
 </body>
 </html>

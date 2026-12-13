@@ -21,11 +21,13 @@ function appendSpelling(parent, entry) {
     }
 }
 
-function appendMeaning(parent, title, text, lang) {
-    parent.append(element("h2", { text: title }));
+function entryPanel(title, text, lang) {
+    const panel = element("section", { className: "meaning-panel" });
+    panel.append(element("h2", { text: title }));
     for (const line of text.split("\n")) {
-        if (line.trim()) parent.append(element("p", { text: line, lang }));
+        if (line.trim()) panel.append(element("p", { text: line, lang }));
     }
+    return panel;
 }
 
 function showWord(entries) {
@@ -38,8 +40,8 @@ function showWord(entries) {
 
     document.title = `${entry.headword} | Bhaderwahi Shabd Kosh`;
     const header = element("header", { className: "entry-header" });
-    header.append(element("h1", { text: entry.headword, lang: "bhd-Deva" }));
     appendSpelling(header, entry);
+    header.append(element("h1", { text: entry.headword, lang: "bhd-Deva" }));
     const transcription = element("p", { className: "pronunciation-ipa" });
     transcription.append(element("span", { text: "IPA" }), element("span", {
         text: entry.ipa || "Pending review",
@@ -60,11 +62,9 @@ function showWord(entries) {
     }
 
     const body = element("div", { className: "entry-body" });
-    const meanings = element("section");
-    appendMeaning(meanings, "Hindi meaning", entry.meaning_hi || "Meaning pending review.", entry.meaning_hi ? "hi" : "en");
-    if (entry.meaning_en) appendMeaning(meanings, "English meaning", entry.meaning_en, "en");
-    if (entry.variants) appendMeaning(meanings, "Variants", entry.variants, "bhd-Deva");
-    body.append(meanings);
+    body.append(entryPanel("Hindi meaning", entry.meaning_hi || "Meaning pending review.", entry.meaning_hi ? "hi" : "en"));
+    if (entry.meaning_en) body.append(entryPanel("English meaning", entry.meaning_en, "en"));
+    if (entry.variants) body.append(entryPanel("Spelling variants", entry.variants, "bhd-Deva"));
     wordPage.replaceChildren(header, body);
 }
 
@@ -115,6 +115,19 @@ function showList(entries) {
     fillSelect("letter", initials, letter);
     fillSelect("matra", matras, matra, "◌");
     filters.elements.namedItem("order").value = order;
+    const alphabet = document.querySelector("#alphabet-links");
+    for (const initial of ["", ...initials]) {
+        const link = element("a", { text: initial || "All", lang: initial ? "hi" : undefined });
+        const search = new URLSearchParams();
+        if (rawQuery) search.set("q", rawQuery);
+        if (matra) search.set("matra", matra);
+        if (order === "desc") search.set("order", order);
+        if (initial) search.set("letter", initial);
+        link.href = `?${search}#browse`;
+        if (initial === letter) link.setAttribute("aria-current", "true");
+        alphabet.append(link);
+    }
+    alphabet.parentElement.hidden = false;
     for (const [form, fields] of [
         [document.querySelector(".search"), { letter, matra, order }],
         [filters, { q: rawQuery }],
@@ -170,22 +183,46 @@ function showList(entries) {
     status.textContent = query || letter || matra ? `${matches.length.toLocaleString()} results` : `${matches.length.toLocaleString()} word forms`;
 
     wordList.append(...matches.slice(start, start + pageSize).map(wordCard));
-    if (!matches.length) wordList.append(element("li", { text: "No matching words.", className: "empty" }));
+    if (!matches.length) {
+        const empty = element("li", { className: "empty" });
+        const reset = element("a", { text: "Browse all words" });
+        reset.href = "./#browse";
+        empty.append(
+            element("h3", { text: "No matching words" }),
+            element("p", { text: "Try a different spelling or clear the filters." }),
+            reset,
+        );
+        wordList.append(empty);
+    }
 
     const navigation = document.querySelector("#pagination");
-    function addPage(text, number) {
-        const link = element("a", { text });
+    function pageControl(text, number, direction) {
+        const available = number >= 1 && number <= pages;
+        const control = element(available ? "a" : "span", {
+            text,
+            className: available ? "page-control" : "page-control is-disabled",
+        });
+        if (!available) {
+            control.setAttribute("aria-disabled", "true");
+            return control;
+        }
         const search = new URLSearchParams({ page: number });
         if (rawQuery) search.set("q", rawQuery);
         if (letter) search.set("letter", letter);
         if (matra) search.set("matra", matra);
         if (order === "desc") search.set("order", order);
-        link.href = `?${search}#browse`;
-        navigation.append(link);
+        control.rel = direction;
+        control.href = `?${search}#browse`;
+        return control;
     }
-    if (page > 1) addPage("Previous", page - 1);
-    if (pages > 1) navigation.append(element("span", { text: `Page ${page} of ${pages}` }));
-    if (page < pages) addPage("Next", page + 1);
+    if (pages > 1) {
+        const counter = element("span", { className: "page-counter" });
+        counter.setAttribute("aria-current", "page");
+        counter.append("Page ", element("strong", { text: String(page) }), ` of ${pages}`);
+        navigation.append(pageControl("← Previous", page - 1, "prev"), counter, pageControl("Next →", page + 1, "next"));
+    } else {
+        navigation.hidden = true;
+    }
 }
 
 fetch("words.json")

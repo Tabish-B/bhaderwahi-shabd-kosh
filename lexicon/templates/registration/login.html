@@ -1,13 +1,25 @@
 {% extends "lexicon/base.html" %}
+{% load static %}
 {% block title %}Editor sign in | Bhaderwahi Shabd Kosh{% endblock %}
 {% block content %}
 <div class="shell section">
-    <h1>Editor sign in</h1>
-    <form class="panel form" method="post">
-        {% csrf_token %}
-        {{ form.as_div }}
-        {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
-        <button>Sign in</button>
-    </form>
+    <div class="signin-layout">
+        <div class="signin-brand">
+            <img src="{% static 'lexicon/shabd-kosh-logo.png' %}" alt="" width="72" height="72">
+            <strong>Bhaderwahi<br> Shabd Kosh</strong>
+            <p>Private workspace for research fellows and administrators.</p>
+        </div>
+        <section class="signin-panel">
+            <h1>Editor sign in</h1>
+            <p class="subtle">Sign in to review and manage dictionary entries.</p>
+            <form class="form" method="post">
+                {% csrf_token %}
+                {{ form.as_div }}
+                {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+                <button>Sign in to workspace</button>
+            </form>
+            <p class="signin-help">Need access? Contact the project administrator.</p>
+        </section>
+    </div>
 </div>
 {% endblock %}

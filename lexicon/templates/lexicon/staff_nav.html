@@ -1,6 +1,18 @@
-<nav class="staff-nav" aria-label="Editor workspace">
-    <a href="{% url 'editor_entries' %}">Words</a>
-    <a href="{% url 'export' %}">Download CSV</a>
-    <a href="{% url 'workspace' %}">Source recordings</a>
-    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link-button">Sign out</button></form>
-</nav>
+<aside class="staff-sidebar">
+    {% with route=request.resolver_match.url_name %}
+        <nav class="staff-nav" aria-label="Editor workspace">
+            <p class="staff-nav-title">Editor workspace</p>
+            <a href="{% url 'editor_entries' %}"{% if route == "editor_entries" or route == "new_entry" or route == "edit_entry" or route == "remove_entry" %} aria-current="location"{% endif %}>Words</a>
+            <a href="{% url 'queue' %}"{% if route == "queue" or route == "review" %} aria-current="location"{% endif %}>Source review</a>
+            <a href="{% url 'workspace' %}"{% if route == "workspace" %} aria-current="location"{% endif %}>Recordings</a>
+            <a href="{% url 'ingest' %}"{% if route == "ingest" %} aria-current="location"{% endif %}>Import EAF</a>
+            <a href="{% url 'export' %}">Download CSV</a>
+            {% if user.is_superuser %}<a href="{% url 'admin:index' %}">Manage staff accounts</a>{% endif %}
+        </nav>
+    {% endwith %}
+    <div class="staff-account">
+        <span>Signed in as</span>
+        <strong>{{ user.get_username }}</strong>
+        <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="link-button">Sign out</button></form>
+    </div>
+</aside>

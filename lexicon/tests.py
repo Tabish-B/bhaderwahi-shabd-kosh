@@ -111,6 +111,7 @@ class DictionaryWorkflowTests(TestCase):
         self.assertRedirects(create, reverse("review", args=[item.pk]) + f"?{query}")
         self.assertEqual(self.visitor.get(reverse("entry_detail", args=[entry.pk])).status_code, 404)
         self.assertRedirects(self.link(item, entry, public=True), "/staff/review/?recording=first")
+        self.assertContains(self.client.get(reverse("edit_entry", args=[entry.pk])), "Linked source annotations")
         self.client.post(reverse("edit_entry", args=[entry.pk]), {
             "headword": "पाणी", "ipa": "paːɳi", "meaning_hi": "जल", "variants": "पानि", "published": True,
         })
@@ -179,6 +180,9 @@ class DictionaryWorkflowTests(TestCase):
     def test_editor_routes_require_staff(self):
         self.assertRedirects(self.visitor.get(reverse("ingest")), "/staff/login/?next=/staff/import/")
         self.assertRedirects(self.visitor.get(reverse("export")), "/staff/login/?next=/staff/export/")
+        self.assertIn("no-store", self.client.get(reverse("export"))["Cache-Control"])
+        self.assertIn("no-store", self.client.get(reverse("queue"))["Cache-Control"])
+        self.assertEqual(self.visitor.get("/data/dictionary.sqlite3").status_code, 404)
 
     def test_word_voice_visibility_export_and_deletion(self):
         self.assertRedirects(self.client.post(reverse("new_entry"), {

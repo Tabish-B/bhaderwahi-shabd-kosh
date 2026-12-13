@@ -1,21 +1,25 @@
-{% extends "lexicon/base.html" %}
+{% extends "lexicon/staff_base.html" %}
 {% block title %}Review {{ item.token }} | Bhaderwahi Shabd Kosh{% endblock %}
-{% block content %}
-<div class="shell section">
-    {% include "lexicon/staff_nav.html" %}
+{% block staff_content %}
     <a class="back" href="{% url 'queue' %}?recording={{ item.recording.code }}">← Review queue</a>
-    <h1 lang="bhd-Deva">{{ item.token }}</h1>
+    <div class="section-heading">
+        <h1 class="editor-word" lang="bhd-Deva">{{ item.token }}</h1>
+        <span class="tag">{{ item.get_status_display }}</span>
+    </div>
     <div class="review-layout">
         <section class="panel">
             <h2>Source annotation</h2>
-            <p class="subtle">{{ item.recording.code }} · {{ item.segment.annotation_id }} · {{ item.segment.start_ms }}–{{ item.segment.end_ms }} ms</p>
+            <p class="subtle source-recording">{{ item.recording.code }} · {{ item.segment.annotation_id }}</p>
+            <div class="segment-player">
+                <button class="audio-button" type="button" data-clip="{% url 'play' item.pk %}">
+                    {% if item.segment.batch.word_aligned %}Hear the word{% else %}Hear the segment{% endif %}
+                </button>
+                <span>{{ item.segment.start_ms }}–{{ item.segment.end_ms }} ms</span>
+            </div>
             <dl class="source-text">
-                <dt>Devanagari</dt><dd lang="bhd-Deva">{{ item.segment.text }}</dd>
-                <dt>IPA</dt><dd class="ipa">{{ item.segment.ipa|default:"No unambiguous IPA match" }}</dd>
+                <dt>Devanagari transcript</dt><dd lang="bhd-Deva">{{ item.segment.text }}</dd>
+                <dt>IPA transcription</dt><dd class="ipa">{{ item.segment.ipa|default:"No unambiguous IPA match" }}</dd>
             </dl>
-            <button class="audio-button" type="button" data-clip="{% url 'play' item.pk %}">
-                {% if item.segment.batch.word_aligned %}Hear the word{% else %}Hear the segment{% endif %}
-            </button>
             {% if item.entry_id %}<p>Current entry <a href="{% url 'edit_entry' item.entry_id %}">{{ item.entry.headword }}</a></p>{% endif %}
         </section>
         <section class="panel">
@@ -41,5 +45,4 @@
             </form>
         </section>
     </div>
-</div>
 {% endblock %}

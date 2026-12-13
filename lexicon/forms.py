@@ -97,6 +97,7 @@ class ReviewForm(forms.ModelForm):
         fields = ["example_translation", "public_example"]
         labels = {"example_translation": "Hindi translation of the source segment",
                   "public_example": "Show this example on the public entry"}
+        help_texts = {"public_example": "This shares the selected segment’s transcript and IPA on the published entry."}
         widgets = {"example_translation": forms.Textarea(attrs={"rows": 3})}
 
     def clean_entry_id(self):

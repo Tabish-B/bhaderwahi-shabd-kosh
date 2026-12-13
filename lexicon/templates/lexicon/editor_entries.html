@@ -1,8 +1,6 @@
-{% extends "lexicon/base.html" %}
+{% extends "lexicon/staff_base.html" %}
 {% block title %}Words | Bhaderwahi Shabd Kosh{% endblock %}
-{% block content %}
-<div class="shell section">
-    {% include "lexicon/staff_nav.html" %}
+{% block staff_content %}
     <div class="section-heading"><h1>Words</h1><a class="button" href="{% url 'new_entry' %}">Add word</a></div>
     <div class="editor-tools">
         <form class="search" method="get" role="search">
@@ -24,20 +22,35 @@
             <button class="outline">Apply</button>
         </form>
     </div>
-    <ul class="result-list editor-results">
-        {% for entry in page %}
-            <li><a href="{% url 'edit_entry' entry.pk %}">
-                <strong class="editor-word" lang="bhd-Deva">{{ entry.headword }}</strong>
-                {% if entry.meaning_hi or entry.meaning_en %}
-                    <span>{{ entry.meaning_hi|default:entry.meaning_en|truncatechars:90 }}</span>
-                {% else %}<span class="subtle">Meaning needed</span>{% endif %}
-                <span class="tag">{{ entry.published|yesno:"Public,Draft" }}{% if entry.voice %} · Audio{% endif %}</span>
-                <span>Edit <span aria-hidden="true">↗</span></span>
-            </a></li>
-        {% empty %}
-            <li class="empty">No words found.</li>
-        {% endfor %}
-    </ul>
+    {% if page.object_list %}
+        <div class="editor-table-wrap" role="region" aria-label="Dictionary entries" tabindex="0">
+            <table class="editor-table">
+                <thead>
+                    <tr><th scope="col">Word</th><th scope="col">IPA</th><th scope="col">Meaning</th><th scope="col">Audio</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Action</span></th></tr>
+                </thead>
+                <tbody>
+                    {% for entry in page %}
+                        <tr>
+                            <th scope="row">
+                                <a href="{% url 'edit_entry' entry.pk %}" class="editor-word" lang="bhd-Deva">{{ entry.headword }}</a>
+                                {% if entry.spelling == "dialect" %}<small>{{ entry.get_spelling_display }}</small>{% endif %}
+                            </th>
+                            <td>{% if entry.ipa %}<span class="table-ipa">{{ entry.ipa }}</span>{% else %}<span class="subtle">Pending</span>{% endif %}</td>
+                            <td>
+                                {% if entry.meaning_hi %}<span lang="hi">{{ entry.meaning_hi|truncatechars:90 }}</span>
+                                {% elif entry.meaning_en %}{{ entry.meaning_en|truncatechars:90 }}
+                                {% else %}<span class="subtle">Pending</span>{% endif %}
+                            </td>
+                            <td>{% if entry.voice %}Available{% else %}<span class="subtle">Missing</span>{% endif %}</td>
+                            <td><span class="tag{% if entry.published %} tag-public{% endif %}">{{ entry.published|yesno:"Public,Draft" }}</span></td>
+                            <td><a class="table-edit" href="{% url 'edit_entry' entry.pk %}" aria-label="Edit {{ entry.headword }}">Edit</a></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <p class="empty">No words found.</p>
+    {% endif %}
     {% include "lexicon/pagination.html" %}
-</div>
 {% endblock %}

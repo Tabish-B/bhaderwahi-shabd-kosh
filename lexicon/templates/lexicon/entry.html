@@ -4,8 +4,8 @@
 <article class="shell section">
     <a class="back" href="{% url 'home' %}#browse">← Browse words</a>
     <header class="entry-header">
-        <h1 lang="bhd-Deva">{{ entry.headword }}</h1>
         {% if entry.spelling %}<span class="tag">{{ entry.get_spelling_display }}</span>{% endif %}
+        <h1 lang="bhd-Deva">{{ entry.headword }}</h1>
         <p class="pronunciation-ipa">
             <span>IPA</span>
             {% if entry.ipa %}<span class="ipa">{{ entry.ipa }}</span>{% else %}<span class="subtle">Pending review</span>{% endif %}
@@ -19,17 +19,21 @@
         {% endif %}
     </header>
     <div class="entry-body">
-        <section>
+        <section class="meaning-panel">
             <h2>Hindi meaning</h2>
             <div lang="hi">{% if entry.meaning_hi %}{{ entry.meaning_hi|linebreaks }}{% else %}<p class="subtle" lang="en">Meaning pending review.</p>{% endif %}</div>
-            {% if entry.meaning_en %}
+        </section>
+        {% if entry.meaning_en %}
+            <section class="meaning-panel">
                 <h2>English meaning</h2>
                 {{ entry.meaning_en|linebreaks }}
-            {% endif %}
-            {% if entry.variants %}
-                <h2>Variants</h2><div lang="bhd-Deva">{{ entry.variants|linebreaks }}</div>
-            {% endif %}
-        </section>
+            </section>
+        {% endif %}
+        {% if entry.variants %}
+            <section class="meaning-panel">
+                <h2>Spelling variants</h2><div lang="bhd-Deva">{{ entry.variants|linebreaks }}</div>
+            </section>
+        {% endif %}
         {% if examples %}
             <section>
                 <h2>Recorded examples</h2>

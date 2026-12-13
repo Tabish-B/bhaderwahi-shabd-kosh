@@ -2,9 +2,8 @@
 {% block content %}
 <section class="hero">
     <div class="shell hero-inner">
-        <p class="hero-caption">SEARCH THE DICTIONARY</p>
-        <h1>Bhaderwahi<br>Shabd Kosh</h1>
-        <p class="hero-description">Explore Bhaderwahi words in Devanagari, with meanings and pronunciations added as entries are reviewed.</p>
+        <h1>Find a word</h1>
+        <p class="hero-description">Search by Devanagari spelling, variant, meaning, or IPA.</p>
         <form class="search" method="get" action="{% url 'home' %}#browse" role="search">
             <label class="sr-only" for="dictionary-search">Search the dictionary</label>
             <input type="search" id="dictionary-search" name="q" value="{{ query }}" maxlength="150" placeholder="Search in Devanagari, Hindi, English, or IPA">
@@ -13,7 +12,7 @@
             {% if matra %}<input type="hidden" name="matra" value="{{ matra }}">{% endif %}
             {% if order == "desc" %}<input type="hidden" name="order" value="{{ order }}">{% endif %}
         </form>
-        <div class="hero-script" lang="hi" aria-hidden="true">शब्द<span>कोश</span></div>
+        <div class="hero-script" lang="hi" aria-hidden="true"><span>शब्द</span><span>कोश</span></div>
     </div>
 </section>
 <section class="shell section" id="browse" aria-labelledby="browse-title">
@@ -21,24 +20,35 @@
         <h2 id="browse-title">{% if query %}Search results{% else %}Browse the dictionary{% endif %}</h2>
         <span class="result-count">{{ page.paginator.count }} {% if query or letter or matra %}result{{ page.paginator.count|pluralize }}{% else %}word form{{ page.paginator.count|pluralize }}{% endif %}</span>
     </div>
-    <form class="browse-filters" action="{% url 'home' %}#browse" method="get">
-        {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
-        <label>Starts with
-            <select name="letter"><option value="">All letters</option>
-                {% for initial in initials %}<option lang="hi" value="{{ initial }}"{% if initial == letter %} selected{% endif %}>{{ initial }}</option>{% endfor %}
-            </select>
-        </label>
-        <label>Contains a matra or mark
-            <select name="matra"><option value="">Any matra or mark</option>
-                {% for mark in matras %}<option lang="hi" value="{{ mark }}"{% if mark == matra %} selected{% endif %}>◌{{ mark }}</option>{% endfor %}
-            </select>
-        </label>
-        <label>Sort
-            <select name="order"><option value="asc">अ → ज्ञ</option><option value="desc"{% if order == "desc" %} selected{% endif %}>ज्ञ → अ</option></select>
-        </label>
-        <button type="submit">Apply filters</button>
-        {% if query or letter or matra or order == "desc" %}<a href="{% url 'home' %}#browse">Clear all</a>{% endif %}
-    </form>
+    <div class="browse-controls">
+        <nav class="alphabet-index" aria-label="Browse by first letter">
+            <p>First letter</p>
+            <div class="alphabet-links">
+                <a href="{% querystring letter=None page=None %}#browse"{% if not letter %} aria-current="true"{% endif %}>All</a>
+                {% for initial in initials %}
+                    <a lang="hi" href="{% querystring letter=initial page=None %}#browse"{% if initial == letter %} aria-current="true"{% endif %}>{{ initial }}</a>
+                {% endfor %}
+            </div>
+        </nav>
+        <form class="browse-filters" action="{% url 'home' %}#browse" method="get">
+            {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+            <label class="letter-select">Starts with
+                <select name="letter"><option value="">All letters</option>
+                    {% for initial in initials %}<option lang="hi" value="{{ initial }}"{% if initial == letter %} selected{% endif %}>{{ initial }}</option>{% endfor %}
+                </select>
+            </label>
+            <label>Contains a matra or mark
+                <select name="matra"><option value="">Any matra or mark</option>
+                    {% for mark in matras %}<option lang="hi" value="{{ mark }}"{% if mark == matra %} selected{% endif %}>◌{{ mark }}</option>{% endfor %}
+                </select>
+            </label>
+            <label>Sort
+                <select name="order"><option value="asc">अ → ज्ञ</option><option value="desc"{% if order == "desc" %} selected{% endif %}>ज्ञ → अ</option></select>
+            </label>
+            <button type="submit">Apply filters</button>
+            {% if query or letter or matra or order == "desc" %}<a href="{% url 'home' %}#browse">Clear all</a>{% endif %}
+        </form>
+    </div>
     {% if query or letter or matra or order == "desc" %}
         <ul class="active-filters" aria-label="Active filters">
             {% if query %}<li><a href="{% querystring q=None page=None %}#browse"><span class="sr-only">Remove search for </span>“{{ query }}” <span aria-hidden="true">×</span></a></li>{% endif %}
@@ -61,12 +71,13 @@
     {% else %}
         <div class="empty">
             {% if query or letter or matra %}
-                <h3>No matching words</h3><p>Try a different search or clear the filters.</p>
+                <h3>No matching words</h3><p>Try a different spelling or clear the filters.</p>
+                <a href="{% url 'home' %}#browse">Browse all words</a>
             {% else %}
                 <h3>Entries are on the way</h3><p>Reviewed words and examples will appear here as the dictionary grows.</p>
             {% endif %}
         </div>
     {% endif %}
-    {% include "lexicon/pagination.html" %}
+    {% include "lexicon/pagination.html" with pagination_anchor="#browse" %}
 </section>
 {% endblock %}

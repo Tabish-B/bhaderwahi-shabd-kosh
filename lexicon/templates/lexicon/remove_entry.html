@@ -1,8 +1,6 @@
-{% extends "lexicon/base.html" %}
+{% extends "lexicon/staff_base.html" %}
 {% block title %}Remove word | Bhaderwahi Shabd Kosh{% endblock %}
-{% block content %}
-<div class="shell section">
-    {% include "lexicon/staff_nav.html" %}
+{% block staff_content %}
     <div class="panel">
         <h1>Remove <span lang="bhd-Deva">{{ entry.headword }}</span>?</h1>
         {% if has_sources %}
@@ -17,5 +15,4 @@
             <a href="{% url 'edit_entry' entry.pk %}">Cancel</a>
         </form>
     </div>
-</div>
 {% endblock %}

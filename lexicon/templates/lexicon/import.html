@@ -1,8 +1,6 @@
-{% extends "lexicon/base.html" %}
+{% extends "lexicon/staff_base.html" %}
 {% block title %}Import EAF | Bhaderwahi Shabd Kosh{% endblock %}
-{% block content %}
-<div class="shell section">
-    {% include "lexicon/staff_nav.html" %}
+{% block staff_content %}
     <h1>Import ELAN annotations</h1>
     <p class="subtle">Upload an EAF for the recording. Add a separate IPA EAF if your transcriptions are in two files.</p>
     <form class="panel form" method="post" enctype="multipart/form-data">
@@ -13,5 +11,4 @@
         <p id="tier-status" class="subtle" role="status"></p>
         <button>Import candidates</button>
     </form>
-</div>
 {% endblock %}

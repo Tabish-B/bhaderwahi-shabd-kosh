@@ -19,40 +19,56 @@
     <main id="main">
         <section class="hero">
             <div class="shell hero-inner">
-                <p class="hero-caption">SEARCH THE DICTIONARY</p>
-                <h1>Bhaderwahi<br>Shabd Kosh</h1>
-                <p class="hero-description">Explore Bhaderwahi words in Devanagari, with meanings and pronunciations added as entries are reviewed.</p>
+                <h1>Find a word</h1>
+                <p class="hero-description">Search by Devanagari spelling, variant, meaning, or IPA.</p>
                 <form class="search" action="#browse" role="search">
                     <label class="sr-only" for="search">Search the dictionary</label>
                     <input id="search" name="q" type="search" maxlength="150" placeholder="Search in Devanagari, Hindi, English, or IPA">
                     <button type="submit">Search</button>
                 </form>
-                <div class="hero-script" lang="hi" aria-hidden="true">शब्द<span>कोश</span></div>
+                <div class="hero-script" lang="hi" aria-hidden="true"><span>शब्द</span><span>कोश</span></div>
             </div>
         </section>
         <section class="shell section" id="browse" aria-labelledby="browse-title">
             <div class="section-heading">
                 <h2 id="browse-title">Browse the dictionary</h2><span id="status" role="status">Loading words…</span>
             </div>
-            <form class="browse-filters" id="filters" action="#browse">
-                <label>Starts with
-                    <select name="letter"><option value="">All letters</option></select>
-                </label>
-                <label>Contains a matra or mark
-                    <select name="matra"><option value="">Any matra or mark</option></select>
-                </label>
-                <label>Sort
-                    <select name="order"><option value="asc">अ → ज्ञ</option><option value="desc">ज्ञ → अ</option></select>
-                </label>
-                <button type="submit">Apply filters</button>
-                <a id="clear-filters" href="./#browse" hidden>Clear all</a>
-            </form>
+            <div class="browse-controls">
+                <nav class="alphabet-index" aria-label="Browse by first letter" hidden>
+                    <p>First letter</p>
+                    <div class="alphabet-links" id="alphabet-links"></div>
+                </nav>
+                <form class="browse-filters" id="filters" action="#browse">
+                    <label class="letter-select">Starts with
+                        <select name="letter"><option value="">All letters</option></select>
+                    </label>
+                    <label>Contains a matra or mark
+                        <select name="matra"><option value="">Any matra or mark</option></select>
+                    </label>
+                    <label>Sort
+                        <select name="order"><option value="asc">अ → ज्ञ</option><option value="desc">ज्ञ → अ</option></select>
+                    </label>
+                    <button type="submit">Apply filters</button>
+                    <a id="clear-filters" href="./#browse" hidden>Clear all</a>
+                </form>
+            </div>
             <ul class="active-filters" id="active-filters" aria-label="Active filters" hidden></ul>
             <ul class="word-grid" id="words"></ul>
             <nav class="pagination" id="pagination" aria-label="Pagination"></nav>
             <noscript>Enable JavaScript to browse the dictionary.</noscript>
         </section>
     </main>
-    <footer class="site-footer"><div class="shell"><span>Bhaderwahi Shabd Kosh</span></div></footer>
+    <footer class="site-footer">
+        <div class="shell">
+            <div class="footer-identity">
+                <strong>Bhaderwahi Shabd Kosh</strong>
+                <span>Bhaderwahi language documentation · DST–SHRI</span>
+            </div>
+            <nav aria-label="Footer">
+                <a href="./#browse">Browse words</a>
+                <a href="https://projectassociate.pythonanywhere.com/staff/login/">Staff sign-in</a>
+            </nav>
+        </div>
+    </footer>
 </body>
 </html>
