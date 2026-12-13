@@ -7,13 +7,18 @@
     <link rel="icon" type="image/png" sizes="48x48" href="shabd-kosh-icon.png">
     <link rel="stylesheet" href="style.css">
     <script src="dictionary.js" defer></script>
+    <script src="site-menu.js" defer></script>
 </head>
 <body>
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
         <div class="shell site-nav">
             <a class="brand" href="./"><img class="brand-mark" src="shabd-kosh-logo.png" alt="" width="42" height="42"><span>Bhaderwahi Shabd Kosh</span></a>
-            <nav aria-label="Main"><a href="https://projectassociate.pythonanywhere.com/staff/login/">Staff sign-in</a></nav>
+            <nav class="desktop-navigation" aria-label="Main"><a href="./#browse">Browse</a><a href="https://projectassociate.pythonanywhere.com/staff/login/">Staff sign-in</a></nav>
+            <details class="site-menu">
+                <summary><span class="menu-icon" aria-hidden="true"></span><span class="sr-only">Menu</span></summary>
+                <nav aria-label="Main"><a href="./#browse">Browse</a><a href="https://projectassociate.pythonanywhere.com/staff/login/">Staff sign-in</a></nav>
+            </details>
         </div>
     </header>
     <main id="main">

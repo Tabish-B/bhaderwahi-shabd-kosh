@@ -11,7 +11,7 @@ target.mkdir(exist_ok=True)
 
 for name in ("index.html", "word.html", "dictionary.js", "words.json"):
     copyfile(source / name, target / name)
-for name in ("style.css", "tiro-devanagari-hindi.ttf", "tiro-OFL.txt", "inter-variable.woff2",
+for name in ("style.css", "site-menu.js", "tiro-devanagari-hindi.ttf", "tiro-OFL.txt", "inter-variable.woff2",
              "inter-OFL.txt", "shabd-kosh-logo.png", "shabd-kosh-icon.png"):
     copyfile(assets / name, target / name)
 

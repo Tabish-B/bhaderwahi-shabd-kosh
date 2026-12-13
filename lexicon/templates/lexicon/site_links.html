@@ -1,0 +1,6 @@
+<a href="{% url 'home' %}#browse">Browse</a>
+{% if user.is_staff %}
+    <a href="{% url 'editor_entries' %}">Editor workspace</a>
+{% else %}
+    <a href="{% url 'login' %}">Editor sign in</a>
+{% endif %}

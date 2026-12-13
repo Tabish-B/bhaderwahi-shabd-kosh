@@ -8,20 +8,18 @@
     <link rel="icon" type="image/png" sizes="48x48" href="{% static 'lexicon/shabd-kosh-icon.png' %}">
     <link rel="stylesheet" href="{% static 'lexicon/style.css' %}">
     <script src="{% static 'lexicon/site.js' %}" defer></script>
+    <script src="{% static 'lexicon/site-menu.js' %}" defer></script>
 </head>
 <body>
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
         <div class="shell site-nav">
             <a class="brand" href="{% url 'home' %}"><img class="brand-mark" src="{% static 'lexicon/shabd-kosh-logo.png' %}" alt="" width="42" height="42"><span>Bhaderwahi Shabd Kosh</span></a>
-            <nav aria-label="Main">
-                <a href="{% url 'home' %}#browse">Browse</a>
-                {% if user.is_staff %}
-                    <a href="{% url 'editor_entries' %}">Editor workspace</a>
-                {% else %}
-                    <a href="{% url 'login' %}">Editor sign in</a>
-                {% endif %}
-            </nav>
+            <nav class="desktop-navigation" aria-label="Main">{% include "lexicon/site_links.html" %}</nav>
+            <details class="site-menu">
+                <summary><span class="menu-icon" aria-hidden="true"></span><span class="sr-only">Menu</span></summary>
+                <nav aria-label="Main">{% include "lexicon/site_links.html" %}</nav>
+            </details>
         </div>
     </header>
     <main id="main">
