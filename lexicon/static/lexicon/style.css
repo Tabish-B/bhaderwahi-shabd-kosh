@@ -167,8 +167,25 @@ a.page-control:hover { border-color: var(--accent); }
 .page-links .page-number { min-width: 2.65rem; font-variant-numeric: tabular-nums; }
 .page-number[aria-current="page"] { color: #fff; background: var(--accent-dark); border-color: var(--accent-dark); }
 .browse-pagination .page-jump { margin: 0 0 0 auto; }
-.page-return { display: flex; justify-content: end; margin-top: .8rem; }
-.page-return .page-control { padding-inline: .8rem; }
+.back-to-top {
+    position: fixed;
+    inset-inline-end: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    z-index: 4;
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    color: var(--accent-dark);
+    background: var(--surface);
+    box-shadow: 0 .2rem .8rem #191f3026;
+    font: 650 1.25rem/1 var(--sans);
+    text-decoration: none;
+}
+.back-to-top[hidden] { display: none; }
+.back-to-top:hover { color: white; background: var(--accent-dark); border-color: var(--accent-dark); }
 @media (max-width: 35rem) {
     .browse-pagination { display: grid; grid-template-columns: minmax(0, 1fr); padding: .55rem; }
     .page-links .page-control { flex: 1 1 0; min-width: 0; padding-inline: .15rem; }

@@ -21,3 +21,13 @@ if (compactMenu) {
         if (!event.matches) compactMenu.open = false;
     });
 }
+
+const backToTop = document.querySelector(".back-to-top");
+const pageTop = document.querySelector("#top");
+
+if (backToTop && pageTop) {
+    const observer = new IntersectionObserver(([entry]) => {
+        backToTop.hidden = entry.isIntersecting;
+    });
+    observer.observe(pageTop);
+}
