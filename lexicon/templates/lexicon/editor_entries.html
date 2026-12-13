@@ -14,7 +14,7 @@
                 <select name="state">
                     <option value="">All words</option>
                     <option value="needs-meaning"{% if state == "needs-meaning" %} selected{% endif %}>Missing meaning</option>
-                    <option value="needs-voice"{% if state == "needs-voice" %} selected{% endif %}>Missing pronunciation</option>
+                    <option value="needs-voice"{% if state == "needs-voice" %} selected{% endif %}>Missing audio</option>
                     <option value="drafts"{% if state == "drafts" %} selected{% endif %}>Drafts</option>
                 </select>
             </label>
@@ -23,27 +23,28 @@
         </form>
     </div>
     {% if page.object_list %}
-        <div class="editor-table-wrap" role="region" aria-label="Dictionary entries" tabindex="0">
-            <table class="editor-table">
-                <thead>
-                    <tr><th scope="col">Word</th><th scope="col">IPA</th><th scope="col">Meaning</th><th scope="col">Audio</th><th scope="col">Status</th><th scope="col"><span class="sr-only">Action</span></th></tr>
+        <div class="editor-table-wrap" role="region" aria-label="Dictionary entries">
+            <table class="editor-table" role="table">
+                <thead role="rowgroup">
+                    <tr role="row"><th scope="col" role="columnheader">Word</th><th scope="col" role="columnheader">IPA</th><th scope="col" role="columnheader">Meaning</th><th scope="col" role="columnheader">Audio</th><th scope="col" role="columnheader">Status</th><th scope="col" role="columnheader"><span class="sr-only">Action</span></th></tr>
                 </thead>
-                <tbody>
+                <tbody role="rowgroup">
                     {% for entry in page %}
-                        <tr>
-                            <th scope="row">
+                        <tr role="row">
+                            <th scope="row" role="rowheader">
                                 <a href="{% url 'edit_entry' entry.pk %}" class="editor-word" lang="bhd-Deva">{{ entry.headword }}</a>
                                 {% if entry.spelling == "dialect" %}<small>{{ entry.get_spelling_display }}</small>{% endif %}
                             </th>
-                            <td>{% if entry.ipa %}<span class="table-ipa">{{ entry.ipa }}</span>{% else %}<span class="subtle">Pending</span>{% endif %}</td>
-                            <td>
+                            <td role="cell"><span class="cell-label" aria-hidden="true">IPA</span>{% if entry.ipa %}<span class="table-ipa">{{ entry.ipa }}</span>{% else %}<span class="subtle">Pending</span>{% endif %}</td>
+                            <td role="cell" class="wide-cell">
+                                <span class="cell-label" aria-hidden="true">Meaning</span>
                                 {% if entry.meaning_hi %}<span lang="hi">{{ entry.meaning_hi|truncatechars:90 }}</span>
                                 {% elif entry.meaning_en %}{{ entry.meaning_en|truncatechars:90 }}
                                 {% else %}<span class="subtle">Pending</span>{% endif %}
                             </td>
-                            <td>{% if entry.voice %}Available{% else %}<span class="subtle">Missing</span>{% endif %}</td>
-                            <td><span class="tag{% if entry.published %} tag-public{% endif %}">{{ entry.published|yesno:"Public,Draft" }}</span></td>
-                            <td><a class="table-edit" href="{% url 'edit_entry' entry.pk %}" aria-label="Edit {{ entry.headword }}">Edit</a></td>
+                            <td role="cell"><span class="cell-label" aria-hidden="true">Audio</span>{% if entry.voice %}Available{% else %}<span class="subtle">Missing</span>{% endif %}</td>
+                            <td role="cell"><span class="cell-label" aria-hidden="true">Status</span><span class="tag{% if entry.published %} tag-public{% endif %}">{{ entry.published|yesno:"Public,Draft" }}</span></td>
+                            <td role="cell" class="action-cell"><a class="table-edit" href="{% url 'edit_entry' entry.pk %}" aria-label="Edit {{ entry.headword }}">Edit</a></td>
                         </tr>
                     {% endfor %}
                 </tbody>

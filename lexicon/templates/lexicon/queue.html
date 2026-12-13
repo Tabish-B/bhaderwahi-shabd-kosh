@@ -12,22 +12,22 @@
         <button>Apply filters</button>
     </form>
     {% if page.object_list %}
-        <div class="editor-table-wrap" role="region" aria-label="Source review candidates" tabindex="0">
-            <table class="editor-table source-table">
-                <thead>
-                    <tr><th scope="col">Word</th><th scope="col">Time</th><th scope="col">Transcript</th><th scope="col">IPA</th><th scope="col">Word link</th></tr>
+        <div class="editor-table-wrap" role="region" aria-label="Source review candidates">
+            <table class="editor-table source-table" role="table">
+                <thead role="rowgroup">
+                    <tr role="row"><th scope="col" role="columnheader">Word</th><th scope="col" role="columnheader">Time</th><th scope="col" role="columnheader">Transcript</th><th scope="col" role="columnheader">IPA</th><th scope="col" role="columnheader">Word link</th></tr>
                 </thead>
-                <tbody>
+                <tbody role="rowgroup">
                     {% for item in page %}
-                        <tr>
-                            <th scope="row">
+                        <tr role="row">
+                            <th scope="row" role="rowheader">
                                 <a class="editor-word" href="{% url 'review' item.pk %}" lang="bhd-Deva">{{ item.token }}</a>
                                 <small>{{ item.recording.code }}</small>
                             </th>
-                            <td>{{ item.segment.start_ms }}–{{ item.segment.end_ms }} ms</td>
-                            <td lang="bhd-Deva">{{ item.segment.text|truncatechars:115 }}</td>
-                            <td>{{ item.segment.ipa|truncatechars:100|default:"Pending" }}</td>
-                            <td>
+                            <td role="cell"><span class="cell-label" aria-hidden="true">Time</span>{{ item.segment.start_ms }}–{{ item.segment.end_ms }} ms</td>
+                            <td role="cell" class="wide-cell"><span class="cell-label" aria-hidden="true">Transcript</span><span lang="bhd-Deva">{{ item.segment.text|truncatechars:115 }}</span></td>
+                            <td role="cell" class="wide-cell"><span class="cell-label" aria-hidden="true">IPA</span>{{ item.segment.ipa|truncatechars:100|default:"Pending" }}</td>
+                            <td role="cell" class="action-cell">
                                 {% if item.entry_id %}<span class="tag tag-public">Linked</span>{% endif %}
                                 <a class="table-edit" href="{% url 'review' item.pk %}" aria-label="Review {{ item.token }}">Review</a>
                             </td>

@@ -2,16 +2,19 @@
 {% block content %}
 <section class="hero">
     <div class="shell hero-inner">
-        <h1>Find a word</h1>
-        <p class="hero-description">Search by Devanagari spelling, variant, meaning, or IPA.</p>
-        <form class="search" method="get" action="{% url 'home' %}#browse" role="search">
-            <label class="sr-only" for="dictionary-search">Search the dictionary</label>
-            <input type="search" id="dictionary-search" name="q" value="{{ query }}" maxlength="150" placeholder="Search in Devanagari, Hindi, English, or IPA">
-            <button type="submit">Search</button>
-            {% if letter %}<input type="hidden" name="letter" value="{{ letter }}">{% endif %}
-            {% if matra %}<input type="hidden" name="matra" value="{{ matra }}">{% endif %}
-            {% if order == "desc" %}<input type="hidden" name="order" value="{{ order }}">{% endif %}
-        </form>
+        <div class="hero-copy">
+            <p class="hero-credit">University of Jammu initiative · Funded by DST–SHRI</p>
+            <h1>Find a word</h1>
+            <p class="hero-description">Search by Devanagari spelling, variant, meaning, or IPA.</p>
+            <form class="search" method="get" action="{% url 'home' %}#browse" role="search">
+                <label class="sr-only" for="dictionary-search">Search the dictionary</label>
+                <input type="search" id="dictionary-search" name="q" value="{{ query }}" maxlength="150" placeholder="Search in Devanagari, Hindi, English, or IPA">
+                <button type="submit">Search</button>
+                {% if letter %}<input type="hidden" name="letter" value="{{ letter }}">{% endif %}
+                {% if matra %}<input type="hidden" name="matra" value="{{ matra }}">{% endif %}
+                {% if order == "desc" %}<input type="hidden" name="order" value="{{ order }}">{% endif %}
+            </form>
+        </div>
         <div class="hero-script" lang="hi" aria-hidden="true"><span>शब्द</span><span>कोश</span></div>
     </div>
 </section>
