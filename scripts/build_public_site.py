@@ -9,6 +9,12 @@ assets = root / "lexicon" / "static" / "lexicon"
 target = root / "_site"
 target.mkdir(exist_ok=True)
 
+public_fields = {"id", "headword", "spelling", "ipa", "part_of_speech", "meaning_hi", "meaning_en", "variants", "voice"}
+words = json.loads((source / "words.json").read_text(encoding="utf-8"))
+for word in words:
+    if word.keys() - public_fields:
+        raise ValueError("The word snapshot contains fields outside the public dictionary export.")
+
 for name in ("index.html", "word.html", "dictionary.js", "words.json"):
     copyfile(source / name, target / name)
 for name in ("style.css", "site-menu.js", "word-strokes.js", "tiro-devanagari-hindi.ttf", "tiro-OFL.txt", "inter-variable.woff2",
@@ -22,7 +28,7 @@ for name in ("engine.mjs", "harfbuzz.wasm", "tillana.ttf", "tillana-12e48378.ttf
     copyfile(assets / "brush" / name, brush_target / name)
 
 public_voices = set()
-for word in json.loads((source / "words.json").read_text(encoding="utf-8")):
+for word in words:
     if "voice" in word:
         name = f"{int(word['id'])}.mp3"
         if word["voice"] != name:

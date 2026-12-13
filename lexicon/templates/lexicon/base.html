@@ -40,6 +40,7 @@
             </div>
             <nav aria-label="Footer">
                 <a href="{% url 'home' %}#browse">Browse words</a>
+                <a href="https://github.com/Tabish-B/bhaderwahi-shabd-kosh/discussions">Contact project staff</a>
                 {% if user.is_staff %}
                     <a href="{% url 'editor_entries' %}">Editor workspace</a>
                 {% else %}

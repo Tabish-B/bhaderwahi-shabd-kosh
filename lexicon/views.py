@@ -44,7 +44,7 @@ def home(request):
     results, filters = browse_entries(search_entries(entries, query), request.GET)
     return render(request, "lexicon/home.html", {
         **filters, "query": query,
-        "page": Paginator(results, 24).get_page(request.GET.get("page")),
+        "page": Paginator(results, 32).get_page(request.GET.get("page")),
     })
 
 

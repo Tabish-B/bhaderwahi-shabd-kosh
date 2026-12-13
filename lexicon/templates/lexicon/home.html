@@ -5,10 +5,9 @@
         <div class="hero-copy">
             <p class="hero-credit">University of Jammu initiative · Funded by DST–SHRI</p>
             <h1>Find a word</h1>
-            <p class="hero-description">Search by Devanagari spelling, variant, meaning, or IPA.</p>
             <form class="search" method="get" action="{% url 'home' %}#browse" role="search">
                 <label class="sr-only" for="dictionary-search">Search the dictionary</label>
-                <input type="search" id="dictionary-search" name="q" value="{{ query }}" maxlength="150" placeholder="Search in Devanagari, Hindi, English, or IPA">
+                <input type="search" id="dictionary-search" name="q" value="{{ query }}" maxlength="150" placeholder="Search in Devanagari or IPA">
                 <button type="submit">Search</button>
                 {% if letter %}<input type="hidden" name="letter" value="{{ letter }}">{% endif %}
                 {% if matra %}<input type="hidden" name="matra" value="{{ matra }}">{% endif %}
@@ -41,7 +40,7 @@
                 </select>
             </label>
             <label>Contains a matra or mark
-                <select name="matra"><option value="">Any matra or mark</option>
+                <select name="matra"><option value="">Any mark</option>
                     {% for mark in matras %}<option lang="hi" value="{{ mark }}"{% if mark == matra %} selected{% endif %}>◌{{ mark }}</option>{% endfor %}
                 </select>
             </label>
@@ -81,6 +80,6 @@
             {% endif %}
         </div>
     {% endif %}
-    {% include "lexicon/pagination.html" with pagination_anchor="#browse" %}
+    {% include "lexicon/pagination.html" with pagination_anchor="#browse" page_jump=True %}
 </section>
 {% endblock %}

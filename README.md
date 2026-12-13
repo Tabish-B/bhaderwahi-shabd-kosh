@@ -1,10 +1,20 @@
 # Bhaderwahi Shabd Kosh
 
-A listening dictionary of Bhaderwahi. Visitors can search reviewed words and hear cleared clips. Editors can repeatedly import ELAN annotations, review candidates against their recordings, and link each occurrence to a dictionary entry.
+Bhaderwahi Shabd Kosh is a dictionary and listening resource for Bhaderwahi. It is an initiative of the University of Jammu, funded by DST–SHRI. Visitors can browse Devanagari word forms, IPA readings, meanings, and pronunciation clips cleared for publication.
+
+- [Browse the dictionary](https://bhaderwahidictionary.pages.dev/)
+- [Contact project staff on GitHub Discussions](https://github.com/Tabish-B/bhaderwahi-shabd-kosh/discussions)
+- [Staff sign-in](https://bhaderwahi-editor.onrender.com/staff/login/)
+
+## Public data and research materials
+
+This public repository contains the application code and the dictionary fields exported for publication. The Pages build uses the published word list and includes only pronunciation clips referenced by it. Original ELAN files, full recordings, private review records, editor backups, and credentials belong in access-controlled project storage. Keep those materials out of Git, deployment archives, and public GitHub posts.
+
+Use GitHub Discussions for public questions, corrections, and suggestions about the dictionary. Staff access and source material requests should go through the project’s internal channels.
 
 ## Run locally
 
-Requires Python 3.10+ and FFmpeg with `ffprobe` and MP3 encoding support.
+Requires Python 3.10 or newer and FFmpeg with `ffprobe` and MP3 encoding support.
 
 ```sh
 python -m venv .venv
@@ -27,15 +37,15 @@ Open `http://127.0.0.1:8000/`. Sign in through **Editor sign in**. To give a col
 
 The importer supports a single standard ELAN annotation document with both tiers or separate Devanagari and IPA EAFs on the same audio timeline. It pairs IPA by an explicit annotation reference within one document, or by a unique exact time interval. Ambiguous or unmatched IPA is left blank. For sentence-level tiers, the importer proposes tokens and retains each full source segment as evidence. Reviewers enter word-level IPA themselves where the source only has sentence-level IPA.
 
-Word pages use a locally bundled [Tegaki](https://github.com/gkurt/tegaki) brush animation with the Tillana font and HarfBuzz shaping. The paths are inferred from font contours. The original word remains available to screen readers, and automatic playback respects reduced-motion settings. The bundle under `lexicon/static/lexicon/brush/` exports `TegakiEngine` and `tillana` from `tegaki@1.1.0`, with the `tegaki/shaper-harfbuzz` default shaper registered using `harfbuzzjs@1.6.2`. It was built as a browser ES module with `esbuild@0.27.2` using `--bundle --minify --format=esm --platform=browser --external:module '--external:node:*'`. Its font files, WASM, and license notices must travel with the bundle.
+Word pages show a static Devanagari heading and a separate [Tegaki](https://github.com/gkurt/tegaki) brush animation using the Tillana font and HarfBuzz shaping. The paths are inferred from font contours, and automatic playback respects reduced-motion settings. The bundle under `lexicon/static/lexicon/brush/` exports `TegakiEngine` and `tillana` from `tegaki@1.1.0`, with the `tegaki/shaper-harfbuzz` default shaper registered using `harfbuzzjs@1.6.2`. It was built as a browser ES module with `esbuild@0.27.2` using `--bundle --minify --format=esm --platform=browser --external:module '--external:node:*'`. Its font files, WASM, and license notices must travel with the bundle.
 
 ## Data and hosting
 
-To deploy the same public site on Cloudflare Pages, choose `main` as the production branch, set the build command to `python3 scripts/build_public_site.py`, and set the build output directory to `_site`.
+Run `python3 scripts/build_public_site.py` to assemble the public site in `_site`. The GitHub Pages workflow deploys this build from `main`. The primary Cloudflare Pages site uses a direct upload of that same build.
 
 The public GitHub Pages site serves the published word list in `public_dictionary/words.json`. Use the local editor to add meanings, then run `python manage.py export_site_words public_dictionary/words.json` and push the updated snapshot to `main` to refresh the site. The authenticated editor and CSV export run in Django. Give each JRF a separate staff account through Django administration.
 
-Pronunciation uploads are stored in the private recordings directory. To export public word clips, mark each clip as cleared by its speaker and run the export with `--include-voices`. This copies only cleared clips attached to published words. Review the generated clips before committing them along with the snapshot. The Pages workflow uploads only clips referenced by that snapshot.
+Pronunciation uploads use private media storage. To export public word clips, mark each clip as cleared by its speaker and run the export with `--include-voices`. This copies only cleared clips attached to published words. Review the generated clips before committing them along with the snapshot. The Pages workflow uploads only clips referenced by that snapshot.
 
 To add word forms locally from ELAN, run `python manage.py seed_words /path/to/eaf-folder` after migrating. The command extracts Devanagari forms from Tier 1 and identifies headwords and explicit IPA in Tier 3. It preserves existing meanings and draft visibility. Review the forms and any IPA before adding definitions.
 

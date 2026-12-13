@@ -11,5 +11,16 @@
     {% else %}
         <span class="page-control is-disabled" aria-disabled="true">Next <span aria-hidden="true">→</span></span>
     {% endif %}
+    {% if page_jump %}
+        <form class="page-jump" action="{{ pagination_anchor }}" method="get" aria-label="Jump to page">
+            {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+            {% if letter %}<input type="hidden" name="letter" value="{{ letter }}">{% endif %}
+            {% if matra %}<input type="hidden" name="matra" value="{{ matra }}">{% endif %}
+            {% if order == "desc" %}<input type="hidden" name="order" value="desc">{% endif %}
+            <label for="page-number">Jump to page</label>
+            <input id="page-number" type="number" name="page" inputmode="numeric" min="1" max="{{ page.paginator.num_pages }}" value="{{ page.number }}" required>
+            <button type="submit">Go</button>
+        </form>
+    {% endif %}
 </nav>
 {% endif %}

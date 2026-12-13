@@ -6,7 +6,7 @@
     <a class="back" href="{% url 'home' %}#browse">← Browse words</a>
     <header class="entry-header">
         {% if entry.spelling %}<span class="tag">{{ entry.get_spelling_display }}</span>{% endif %}
-        <h1 lang="bhd-Deva" data-auto-writing>{{ entry.headword }}</h1>
+        <h1 lang="bhd-Deva">{{ entry.headword }}</h1>
         <p class="pronunciation-ipa">
             <span>IPA</span>
             {% if entry.ipa %}<span class="ipa">{{ entry.ipa_display }}</span>{% else %}<span class="subtle">Pending review</span>{% endif %}
@@ -53,6 +53,9 @@
             </section>
         {% endif %}
     </div>
+    <section class="brush-study" data-brush-word="{{ entry.headword }}" aria-labelledby="brush-title" hidden>
+        <h2 id="brush-title">Brush strokes</h2>
+    </section>
 </article>
 <script type="module" src="{% static 'lexicon/word-strokes.js' %}"></script>
 {% endblock %}

@@ -71,8 +71,15 @@ function showWord(entries) {
     body.append(entryPanel("Hindi meaning", entry.meaning_hi || "Meaning pending review.", entry.meaning_hi ? "hi" : "en"));
     if (entry.meaning_en) body.append(entryPanel("English meaning", entry.meaning_en, "en"));
     if (entry.variants) body.append(entryPanel("Spelling variants", entry.variants, "bhd-Deva"));
-    wordPage.replaceChildren(header, body);
-    import("./word-strokes.js").then(({ enhanceWriting }) => enhanceWriting(heading)).catch(() => {});
+    const brush = element("section", { className: "brush-study" });
+    brush.hidden = true;
+    brush.dataset.brushWord = entry.headword;
+    brush.setAttribute("aria-labelledby", "brush-title");
+    const brushTitle = element("h2", { text: "Brush strokes" });
+    brushTitle.id = "brush-title";
+    brush.append(brushTitle);
+    wordPage.replaceChildren(header, body, brush);
+    import("./word-strokes.js").catch(() => {});
 }
 
 function wordCard(entry) {
@@ -187,7 +194,7 @@ function showList(entries) {
         })
         .map(({ entry }) => entry);
 
-    const pageSize = 24;
+    const pageSize = 32;
     const pages = Math.max(1, Math.ceil(matches.length / pageSize));
     const requestedPage = Number.parseInt(parameters.get("page"), 10) || 1;
     const page = Math.min(Math.max(1, requestedPage), pages);
@@ -208,6 +215,7 @@ function showList(entries) {
     }
 
     const navigation = document.querySelector("#pagination");
+    const pageFilters = { q: rawQuery, letter, matra, order: order === "desc" ? order : "" };
     function pageControl(text, number, direction) {
         const available = number >= 1 && number <= pages;
         const control = element(available ? "a" : "span", {
@@ -219,10 +227,9 @@ function showList(entries) {
             return control;
         }
         const search = new URLSearchParams({ page: number });
-        if (rawQuery) search.set("q", rawQuery);
-        if (letter) search.set("letter", letter);
-        if (matra) search.set("matra", matra);
-        if (order === "desc") search.set("order", order);
+        for (const [name, value] of Object.entries(pageFilters)) {
+            if (value) search.set(name, value);
+        }
         control.rel = direction;
         control.href = `?${search}#browse`;
         return control;
@@ -231,7 +238,24 @@ function showList(entries) {
         const counter = element("span", { className: "page-counter" });
         counter.setAttribute("aria-current", "page");
         counter.append("Page ", element("strong", { text: String(page) }), ` of ${pages}`);
-        navigation.append(pageControl("← Previous", page - 1, "prev"), counter, pageControl("Next →", page + 1, "next"));
+        const jump = element("form", { className: "page-jump" });
+        jump.action = "#browse";
+        jump.setAttribute("aria-label", "Jump to page");
+        const label = element("label", { text: "Jump to page" });
+        label.htmlFor = "page-number";
+        const pageInput = element("input");
+        Object.assign(pageInput, { id: "page-number", type: "number", name: "page", inputMode: "numeric",
+            min: 1, max: pages, value: page, required: true });
+        const submit = element("button", { text: "Go" });
+        submit.type = "submit";
+        for (const [name, value] of Object.entries(pageFilters)) {
+            if (!value) continue;
+            const input = element("input");
+            Object.assign(input, { type: "hidden", name, value });
+            jump.append(input);
+        }
+        jump.append(label, pageInput, submit);
+        navigation.append(pageControl("← Previous", page - 1, "prev"), counter, pageControl("Next →", page + 1, "next"), jump);
     } else {
         navigation.hidden = true;
     }
