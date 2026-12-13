@@ -5,3 +5,4 @@ __pycache__/
 data/
 *.[Ee][Aa][Ff]
 staticfiles/
+/_site/

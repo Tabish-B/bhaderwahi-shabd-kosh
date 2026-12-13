@@ -29,6 +29,8 @@ The importer supports a single standard ELAN annotation document with both tiers
 
 ## Data and hosting
 
+To deploy the same public site on Cloudflare Pages, choose `main` as the production branch, set the build command to `python3 scripts/build_public_site.py`, and set the build output directory to `_site`.
+
 The public GitHub Pages site serves the published word list in `public_dictionary/words.json`. Use the local editor to add meanings, then run `python manage.py export_site_words public_dictionary/words.json` and push the updated snapshot to `main` to refresh the site. The authenticated editor and CSV export run in Django. Give each JRF a separate staff account through Django administration.
 
 Pronunciation uploads are stored in the private recordings directory. To export public word clips, mark each clip as cleared by its speaker and run the export with `--include-voices`. This copies only cleared clips attached to published words. Review the generated clips before committing them along with the snapshot. The Pages workflow uploads only clips referenced by that snapshot.
