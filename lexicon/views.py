@@ -32,7 +32,7 @@ def home(request):
     entries = Entry.objects.filter(published=True)
     query = canonical(request.GET.get("q", ""))[:150]
     return render(request, "lexicon/home.html", {
-        "query": query, "total": entries.count(),
+        "query": query,
         "page": Paginator(search_entries(entries, query), 24).get_page(request.GET.get("page")),
     })
 
@@ -241,7 +241,7 @@ def export(request):
     response.write("\ufeff")
     writer = csv.writer(response)
     writer.writerow(["entry_id", "headword", "ipa", "part_of_speech", "meaning_hi", "meaning_en",
-                     "variants", "recording_ids", "annotation_ids"])
+                     "variants", "recording_ids", "annotation_ids", "spelling"])
     entries = Entry.objects.filter(published=True).prefetch_related("occurrences__recording")
     for entry in entries:
         reviewed = [item for item in entry.occurrences.all()
@@ -249,6 +249,6 @@ def export(request):
         recordings = " | ".join(sorted({item.recording.code for item in reviewed}))
         references = " | ".join(sorted({f"{item.recording.code}:{item.annotation_id}" for item in reviewed}))
         fields = [entry.headword, entry.ipa, entry.part_of_speech, entry.meaning_hi, entry.meaning_en,
-                  entry.variants, recordings, references]
+                  entry.variants, recordings, references, entry.get_spelling_display()]
         writer.writerow([entry.pk, *(spreadsheet_cell(value) for value in fields)])
     return response

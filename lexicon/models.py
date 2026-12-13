@@ -14,10 +14,15 @@ def recording_path(instance, filename):
 
 
 class Entry(models.Model):
+    class Spelling(models.TextChoices):
+        STANDARD = "standard", "Standard Devanagari"
+        DIALECT = "dialect", "Non-standard Devanagari"
+
+    spelling = models.CharField(max_length=10, choices=Spelling.choices, blank=True)
     headword = models.CharField(max_length=150)
     ipa = models.CharField("IPA", max_length=200, blank=True)
     part_of_speech = models.CharField(max_length=80, blank=True)
-    meaning_hi = models.TextField("Hindi meaning")
+    meaning_hi = models.TextField("Hindi meaning", blank=True)
     meaning_en = models.TextField("English meaning", blank=True)
     variants = models.TextField("Variants (one per line)", blank=True)
     published = models.BooleanField(default=False)

@@ -57,7 +57,7 @@ class ImportForm(forms.Form):
 class EntryForm(forms.ModelForm):
     class Meta:
         model = Entry
-        fields = ["headword", "ipa", "part_of_speech", "meaning_hi", "meaning_en", "variants", "published"]
+        fields = ["headword", "spelling", "ipa", "part_of_speech", "meaning_hi", "meaning_en", "variants", "published"]
         widgets = {field: forms.Textarea(attrs={"rows": 3}) for field in ["meaning_hi", "meaning_en", "variants"]}
         help_texts = {"meaning_hi": "For multiple senses, enter one numbered meaning per line.",
                       "published": "Make this reviewed entry visible in the public dictionary."}

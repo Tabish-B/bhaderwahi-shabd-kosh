@@ -4,7 +4,7 @@
     <div class="shell hero-inner">
         <p class="hero-caption" lang="hi">शब्दकोश</p>
         <h1>Bhaderwahi<br>Shabd Kosh</h1>
-        <p class="hero-description">Explore Bhaderwahi words, their meanings, and how they sound in recorded speech.</p>
+        <p class="hero-description">Browse Bhaderwahi words in Devanagari. Meanings and pronunciations are added as entries are reviewed.</p>
         <form class="search" method="get" action="{% url 'home' %}#browse" role="search">
             <label class="sr-only" for="dictionary-search">Search the dictionary</label>
             <input type="search" id="dictionary-search" name="q" value="{{ query }}" maxlength="150" placeholder="Search in Devanagari, Hindi, English, or IPA">
@@ -15,7 +15,7 @@
 <section class="shell section" id="browse" aria-labelledby="browse-title">
     <div class="section-heading">
         <h2 id="browse-title">{% if query %}Search results{% else %}Browse the dictionary{% endif %}</h2>
-        <span>{{ page.paginator.count }} {% if query %}result{{ page.paginator.count|pluralize }}{% else %}published entr{{ total|pluralize:"y,ies" }}{% endif %}</span>
+        <span>{{ page.paginator.count }} {% if query %}result{{ page.paginator.count|pluralize }}{% else %}published entr{{ page.paginator.count|pluralize:"y,ies" }}{% endif %}</span>
     </div>
     {% if query %}<p class="subtle">Results for “{{ query }}” · <a href="{% url 'home' %}#browse">Clear search</a></p>{% endif %}
     {% if page.object_list %}
@@ -23,6 +23,7 @@
             {% for entry in page %}
                 <li><a class="word-card" href="{% url 'entry_detail' entry.pk %}">
                     <span class="word-title"><span lang="bhd-Deva">{{ entry.headword }}</span><span aria-hidden="true">↗</span></span>
+                    {% if entry.spelling %}<span class="tag">{{ entry.get_spelling_display }}</span>{% endif %}
                     {% if entry.ipa %}<span class="ipa">{{ entry.ipa }}</span>{% endif %}
                     <span lang="hi">{{ entry.meaning_hi|truncatechars:110 }}</span>
                 </a></li>

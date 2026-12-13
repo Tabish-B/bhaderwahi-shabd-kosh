@@ -29,6 +29,10 @@ The importer supports a single standard ELAN annotation document with both tiers
 
 ## Data and hosting
 
+The public GitHub Pages site serves the published word list in `public_dictionary/words.json`. Use the local editor to add meanings, then run `python manage.py export_site_words public_dictionary/words.json` and push the updated snapshot to `main` to refresh the site. The snapshot contains only public dictionary fields. The authenticated editor and CSV export run in Django.
+
+To add word forms locally from ELAN, run `python manage.py seed_words /path/to/eaf-folder` after migrating. The command extracts Devanagari forms from Tier 1 and identifies headwords and explicit IPA in Tier 3. It preserves existing meanings and draft visibility. Review the forms and any IPA before adding definitions.
+
 The app starts with an empty dictionary. SQLite and uploaded audio live below the Git-ignored `data/` directory by default. Back up that directory to preserve both dictionary data and recordings. Use `SHABDKOSH_DATA_DIR` to point to persistent storage. Keep the recordings directory outside any public file server.
 
 For hosting, set `DJANGO_DEBUG=0`, `DJANGO_SECRET_KEY`, and `DJANGO_ALLOWED_HOSTS` (comma-separated hosts), run migrations and `collectstatic`, and serve the WSGI app over HTTPS with the collected static files. If needed, configure `DJANGO_CSRF_TRUSTED_ORIGINS` with comma-separated trusted origins. The built-in development server is for local testing.
