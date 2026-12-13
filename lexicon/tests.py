@@ -249,6 +249,7 @@ class DictionaryBrowseTests(TestCase):
             ("अचार", "əcɑːrə"), ("शुकातन", "ɕukɑːt̪ənə"),
         ])
         self.assertEqual(list(aligned_word_ipa("अचार शुकातन", "əcɑːrə")), [])
+        self.assertEqual(list(aligned_word_ipa("अंक", "əⁿk")), [("अंक", "əⁿk")])
 
     def test_browse_filters_combine_and_keep_conjuncts_separate(self):
         for word in ("अचार", "काला", "क्षमा", "ज्ञानी", "किरण"):

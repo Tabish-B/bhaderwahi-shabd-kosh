@@ -1,14 +1,15 @@
 {% extends "lexicon/base.html" %}
+{% load static %}
 {% block title %}{{ entry.headword }} | Bhaderwahi Shabd Kosh{% endblock %}
 {% block content %}
 <article class="shell section">
     <a class="back" href="{% url 'home' %}#browse">← Browse words</a>
     <header class="entry-header">
         {% if entry.spelling %}<span class="tag">{{ entry.get_spelling_display }}</span>{% endif %}
-        <h1 lang="bhd-Deva">{{ entry.headword }}</h1>
+        <h1 lang="bhd-Deva" data-auto-writing>{{ entry.headword }}</h1>
         <p class="pronunciation-ipa">
             <span>IPA</span>
-            {% if entry.ipa %}<span class="ipa">{{ entry.ipa }}</span>{% else %}<span class="subtle">Pending review</span>{% endif %}
+            {% if entry.ipa %}<span class="ipa">{{ entry.ipa_display }}</span>{% else %}<span class="subtle">Pending review</span>{% endif %}
         </p>
         {% if entry.part_of_speech %}<span class="tag">{{ entry.part_of_speech }}</span>{% endif %}
         {% if entry.voice and entry.voice_public %}
@@ -53,4 +54,5 @@
         {% endif %}
     </div>
 </article>
+<script type="module" src="{% static 'lexicon/word-strokes.js' %}"></script>
 {% endblock %}

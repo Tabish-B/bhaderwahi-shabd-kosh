@@ -10,7 +10,7 @@ from lexicon.elan import Eaf, word_candidates
 from lexicon.models import Entry, canonical
 
 
-IPA = re.compile(r"[a-z\u0250-\u02ff\u0300-\u036f]+", re.IGNORECASE)
+IPA = re.compile(r"[a-z\u0250-\u02ff\u0300-\u036f\u207f]+", re.IGNORECASE)
 DIALECT_DELIMITERS = re.compile(r"[-–—_/;\n]+")
 COUNTING_LABEL = re.compile(r"\s+(counting in bhaderwahi|bhaderwahi counting)$", re.IGNORECASE)
 

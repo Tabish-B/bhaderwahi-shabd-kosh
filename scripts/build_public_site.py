@@ -11,9 +11,15 @@ target.mkdir(exist_ok=True)
 
 for name in ("index.html", "word.html", "dictionary.js", "words.json"):
     copyfile(source / name, target / name)
-for name in ("style.css", "site-menu.js", "tiro-devanagari-hindi.ttf", "tiro-OFL.txt", "inter-variable.woff2",
+for name in ("style.css", "site-menu.js", "word-strokes.js", "tiro-devanagari-hindi.ttf", "tiro-OFL.txt", "inter-variable.woff2",
              "inter-OFL.txt", "shabd-kosh-logo.png", "shabd-kosh-icon.png"):
     copyfile(assets / name, target / name)
+
+brush_target = target / "brush"
+brush_target.mkdir(exist_ok=True)
+for name in ("engine.mjs", "harfbuzz.wasm", "tillana.ttf", "tillana-12e48378.ttf",
+             "Tegaki-LICENSE.txt", "HarfBuzz-LICENSE.txt", "HarfBuzz-COPYING.txt", "Tillana-OFL.txt"):
+    copyfile(assets / "brush" / name, brush_target / name)
 
 public_voices = set()
 for word in json.loads((source / "words.json").read_text(encoding="utf-8")):

@@ -14,7 +14,10 @@
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
         <div class="shell site-nav">
-            <a class="brand" href="{% url 'home' %}"><img class="brand-mark" src="{% static 'lexicon/shabd-kosh-logo.png' %}" alt="" width="42" height="42"><span>Bhaderwahi Shabd Kosh</span></a>
+            <a class="brand" href="{% url 'home' %}"><img class="brand-mark" src="{% static 'lexicon/shabd-kosh-logo.png' %}" alt="" width="42" height="42"><span class="brand-name">
+                <span class="brand-en">Bhaderwahi Shabd Kosh</span>
+                <span class="brand-hi" lang="hi">भद्रवाही शब्द कोश</span>
+            </span></a>
             <nav class="desktop-navigation" aria-label="Main">{% include "lexicon/site_links.html" %}</nav>
             <details class="site-menu">
                 <summary><span class="menu-icon" aria-hidden="true"></span><span class="sr-only">Menu</span></summary>

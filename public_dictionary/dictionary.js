@@ -21,6 +21,11 @@ function appendSpelling(parent, entry) {
     }
 }
 
+function displayIpa(ipa) {
+    const value = ipa?.trim() || "";
+    return value && !/^(?:\[.*\]|\/.*\/)$/su.test(value) ? `[${value}]` : value;
+}
+
 function entryPanel(title, text, lang) {
     const panel = element("section", { className: "meaning-panel" });
     panel.append(element("h2", { text: title }));
@@ -41,10 +46,11 @@ function showWord(entries) {
     document.title = `${entry.headword} | Bhaderwahi Shabd Kosh`;
     const header = element("header", { className: "entry-header" });
     appendSpelling(header, entry);
-    header.append(element("h1", { text: entry.headword, lang: "bhd-Deva" }));
+    const heading = element("h1", { text: entry.headword, lang: "bhd-Deva" });
+    header.append(heading);
     const transcription = element("p", { className: "pronunciation-ipa" });
     transcription.append(element("span", { text: "IPA" }), element("span", {
-        text: entry.ipa || "Pending review",
+        text: displayIpa(entry.ipa) || "Pending review",
         className: entry.ipa ? "ipa" : "subtle",
     }));
     header.append(transcription);
@@ -66,6 +72,7 @@ function showWord(entries) {
     if (entry.meaning_en) body.append(entryPanel("English meaning", entry.meaning_en, "en"));
     if (entry.variants) body.append(entryPanel("Spelling variants", entry.variants, "bhd-Deva"));
     wordPage.replaceChildren(header, body);
+    import("./word-strokes.js").then(({ enhanceWriting }) => enhanceWriting(heading)).catch(() => {});
 }
 
 function wordCard(entry) {
@@ -73,13 +80,18 @@ function wordCard(entry) {
     const link = element("a", { className: "word-card" });
     link.href = `word.html?id=${entry.id}`;
     const title = element("span", { className: "word-title" });
-    const arrow = element("span", { text: "↗" });
+    const arrow = element("span", { text: "→", className: "word-arrow" });
     arrow.setAttribute("aria-hidden", "true");
     title.append(element("span", { text: entry.headword, lang: "bhd-Deva" }), arrow);
     link.append(title);
+    link.append(element("span", { text: displayIpa(entry.ipa) || "IPA pending", className: "word-ipa" }));
+    const meaning = entry.meaning_hi || entry.meaning_en;
+    if (meaning) link.append(element("span", {
+        text: meaning.length > 110 ? `${meaning.slice(0, 109)}…` : meaning,
+        className: "word-meaning",
+        lang: entry.meaning_hi ? "hi" : "en",
+    }));
     if (entry.spelling === "dialect") appendSpelling(link, entry);
-    if (entry.ipa) link.append(element("span", { text: entry.ipa, className: "ipa" }));
-    if (entry.meaning_hi) link.append(element("span", { text: entry.meaning_hi.slice(0, 110), lang: "hi" }));
     item.append(link);
     return item;
 }

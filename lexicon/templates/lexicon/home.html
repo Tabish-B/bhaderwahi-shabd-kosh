@@ -64,10 +64,10 @@
         <ul class="word-grid">
             {% for entry in page %}
                 <li><a class="word-card" href="{% url 'entry_detail' entry.pk %}">
-                    <span class="word-title"><span lang="bhd-Deva">{{ entry.headword }}</span><span aria-hidden="true">↗</span></span>
+                    <span class="word-title"><span lang="bhd-Deva">{{ entry.headword }}</span><span class="word-arrow" aria-hidden="true">→</span></span>
+                    <span class="word-ipa">{% if entry.ipa %}{{ entry.ipa_display }}{% else %}IPA pending{% endif %}</span>
+                    {% if entry.meaning_hi %}<span class="word-meaning" lang="hi">{{ entry.meaning_hi|truncatechars:110 }}</span>{% elif entry.meaning_en %}<span class="word-meaning">{{ entry.meaning_en|truncatechars:110 }}</span>{% endif %}
                     {% if entry.spelling == "dialect" %}<span class="tag">{{ entry.get_spelling_display }}</span>{% endif %}
-                    {% if entry.ipa %}<span class="ipa">{{ entry.ipa }}</span>{% endif %}
-                    {% if entry.meaning_hi %}<span lang="hi">{{ entry.meaning_hi|truncatechars:110 }}</span>{% endif %}
                 </a></li>
             {% endfor %}
         </ul>

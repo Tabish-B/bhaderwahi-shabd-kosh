@@ -27,6 +27,8 @@ Open `http://127.0.0.1:8000/`. Sign in through **Editor sign in**. To give a col
 
 The importer supports a single standard ELAN annotation document with both tiers or separate Devanagari and IPA EAFs on the same audio timeline. It pairs IPA by an explicit annotation reference within one document, or by a unique exact time interval. Ambiguous or unmatched IPA is left blank. For sentence-level tiers, the importer proposes tokens and retains each full source segment as evidence. Reviewers enter word-level IPA themselves where the source only has sentence-level IPA.
 
+Word pages use a locally bundled [Tegaki](https://github.com/gkurt/tegaki) brush animation with the Tillana font and HarfBuzz shaping. The paths are inferred from font contours. The original word remains available to screen readers, and automatic playback respects reduced-motion settings. The bundle under `lexicon/static/lexicon/brush/` exports `TegakiEngine` and `tillana` from `tegaki@1.1.0`, with the `tegaki/shaper-harfbuzz` default shaper registered using `harfbuzzjs@1.6.2`. It was built as a browser ES module with `esbuild@0.27.2` using `--bundle --minify --format=esm --platform=browser --external:module '--external:node:*'`. Its font files, WASM, and license notices must travel with the bundle.
+
 ## Data and hosting
 
 To deploy the same public site on Cloudflare Pages, choose `main` as the production branch, set the build command to `python3 scripts/build_public_site.py`, and set the build output directory to `_site`.

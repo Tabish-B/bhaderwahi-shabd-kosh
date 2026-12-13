@@ -39,6 +39,14 @@ class Entry(models.Model):
     def __str__(self):
         return self.headword
 
+    @property
+    def ipa_display(self):
+        value = self.ipa.strip()
+        if value and not ((value.startswith("[") and value.endswith("]")) or
+                          (value.startswith("/") and value.endswith("/"))):
+            return f"[{value}]"
+        return value
+
 
 class TierPreset(models.Model):
     name = models.CharField(max_length=100, unique=True)
