@@ -27,7 +27,7 @@ jobs:
         run: |
           mkdir -p _site
           cp public_dictionary/index.html public_dictionary/word.html public_dictionary/dictionary.js public_dictionary/words.json _site/
-          cp lexicon/static/lexicon/style.css lexicon/static/lexicon/tiro-devanagari-hindi.ttf lexicon/static/lexicon/tiro-OFL.txt _site/
+          cp lexicon/static/lexicon/style.css lexicon/static/lexicon/tiro-devanagari-hindi.ttf lexicon/static/lexicon/tiro-OFL.txt lexicon/static/lexicon/shabd-kosh-logo.png lexicon/static/lexicon/shabd-kosh-icon.png _site/
           python3 - <<'PY'
           import json
           from pathlib import Path

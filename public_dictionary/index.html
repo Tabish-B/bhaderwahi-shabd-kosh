@@ -4,6 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Bhaderwahi Shabd Kosh</title>
+    <link rel="icon" type="image/png" sizes="48x48" href="shabd-kosh-icon.png">
     <link rel="stylesheet" href="style.css">
     <script src="dictionary.js" defer></script>
 </head>
@@ -11,16 +12,16 @@
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
         <div class="shell site-nav">
-            <a class="brand" href="./"><span class="brand-mark" aria-hidden="true" lang="hi">श</span> Bhaderwahi Shabd Kosh</a>
+            <a class="brand" href="./"><img class="brand-mark" src="shabd-kosh-logo.png" alt="" width="42" height="42"><span>Bhaderwahi Shabd Kosh</span></a>
             <nav aria-label="Main"><a href="#browse">Browse</a></nav>
         </div>
     </header>
     <main id="main">
         <section class="hero">
             <div class="shell hero-inner">
-                <p class="hero-caption">THE BHADERWAHI DICTIONARY</p>
+                <p class="hero-caption">SEARCH THE DICTIONARY</p>
                 <h1>Bhaderwahi<br>Shabd Kosh</h1>
-                <p class="hero-description">Browse Bhaderwahi words in Devanagari. Meanings and pronunciations are added as entries are reviewed.</p>
+                <p class="hero-description">Explore Bhaderwahi words in Devanagari, with meanings and pronunciations added as entries are reviewed.</p>
                 <form class="search" action="#browse" role="search">
                     <label class="sr-only" for="search">Search the dictionary</label>
                     <input id="search" name="q" type="search" maxlength="150" placeholder="Search in Devanagari, Hindi, English, or IPA">
@@ -44,8 +45,9 @@
                     <select name="order"><option value="asc">अ → ज्ञ</option><option value="desc">ज्ञ → अ</option></select>
                 </label>
                 <button type="submit">Apply filters</button>
-                <a href="./#browse">Clear all</a>
+                <a id="clear-filters" href="./#browse" hidden>Clear all</a>
             </form>
+            <ul class="active-filters" id="active-filters" aria-label="Active filters" hidden></ul>
             <ul class="word-grid" id="words"></ul>
             <nav class="pagination" id="pagination" aria-label="Pagination"></nav>
             <noscript>Enable JavaScript to browse the dictionary.</noscript>

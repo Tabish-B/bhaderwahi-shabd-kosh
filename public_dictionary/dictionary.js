@@ -122,6 +122,28 @@ function showList(entries) {
         }
     }
 
+    const activeFilters = document.querySelector("#active-filters");
+    const selected = [
+        ["q", rawQuery && `“${rawQuery}”`, "Remove search for"],
+        ["letter", letter && `Starts with ${letter}`, "Remove filter"],
+        ["matra", matra && `Contains ◌${matra}`, "Remove filter"],
+        ["order", order === "desc" && "ज्ञ → अ", "Reset sort"],
+    ].filter(([, text]) => text);
+    for (const [key, text, label] of selected) {
+        const item = element("li");
+        const link = element("a");
+        const current = new URLSearchParams(parameters);
+        current.delete(key);
+        current.delete("page");
+        link.href = `?${current}#browse`;
+        const mark = element("span", { text: "×" });
+        mark.setAttribute("aria-hidden", "true");
+        link.append(element("span", { text: `${label} `, className: "sr-only" }), document.createTextNode(text), mark);
+        item.append(link);
+        activeFilters.append(item);
+    }
+    activeFilters.hidden = document.querySelector("#clear-filters").hidden = !selected.length;
+
     const matches = entries.map((entry) => ({ entry, initial: initialOf(entry.headword) }))
         .filter(({ entry, initial }) =>
             (!letter || initial === letter) && (!matra || entry.headword.includes(matra)) &&

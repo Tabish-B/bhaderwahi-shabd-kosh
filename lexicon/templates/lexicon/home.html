@@ -2,9 +2,9 @@
 {% block content %}
 <section class="hero">
     <div class="shell hero-inner">
-        <p class="hero-caption">THE BHADERWAHI DICTIONARY</p>
+        <p class="hero-caption">SEARCH THE DICTIONARY</p>
         <h1>Bhaderwahi<br>Shabd Kosh</h1>
-        <p class="hero-description">Browse Bhaderwahi words in Devanagari. Meanings and pronunciations are added as entries are reviewed.</p>
+        <p class="hero-description">Explore Bhaderwahi words in Devanagari, with meanings and pronunciations added as entries are reviewed.</p>
         <form class="search" method="get" action="{% url 'home' %}#browse" role="search">
             <label class="sr-only" for="dictionary-search">Search the dictionary</label>
             <input type="search" id="dictionary-search" name="q" value="{{ query }}" maxlength="150" placeholder="Search in Devanagari, Hindi, English, or IPA">
@@ -19,7 +19,7 @@
 <section class="shell section" id="browse" aria-labelledby="browse-title">
     <div class="section-heading">
         <h2 id="browse-title">{% if query %}Search results{% else %}Browse the dictionary{% endif %}</h2>
-        <span>{{ page.paginator.count }} {% if query %}result{{ page.paginator.count|pluralize }}{% else %}published entr{{ page.paginator.count|pluralize:"y,ies" }}{% endif %}</span>
+        <span class="result-count">{{ page.paginator.count }} {% if query or letter or matra %}result{{ page.paginator.count|pluralize }}{% else %}word form{{ page.paginator.count|pluralize }}{% endif %}</span>
     </div>
     <form class="browse-filters" action="{% url 'home' %}#browse" method="get">
         {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
@@ -39,7 +39,14 @@
         <button type="submit">Apply filters</button>
         {% if query or letter or matra or order == "desc" %}<a href="{% url 'home' %}#browse">Clear all</a>{% endif %}
     </form>
-    {% if query %}<p class="subtle">Results for “{{ query }}” · <a href="{% url 'home' %}#browse">Clear search</a></p>{% endif %}
+    {% if query or letter or matra or order == "desc" %}
+        <ul class="active-filters" aria-label="Active filters">
+            {% if query %}<li><a href="{% querystring q=None page=None %}#browse"><span class="sr-only">Remove search for </span>“{{ query }}” <span aria-hidden="true">×</span></a></li>{% endif %}
+            {% if letter %}<li><a href="{% querystring letter=None page=None %}#browse"><span class="sr-only">Remove filter </span>Starts with {{ letter }} <span aria-hidden="true">×</span></a></li>{% endif %}
+            {% if matra %}<li><a href="{% querystring matra=None page=None %}#browse"><span class="sr-only">Remove filter </span>Contains ◌{{ matra }} <span aria-hidden="true">×</span></a></li>{% endif %}
+            {% if order == "desc" %}<li><a href="{% querystring order=None page=None %}#browse"><span class="sr-only">Reset sort </span>ज्ञ → अ <span aria-hidden="true">×</span></a></li>{% endif %}
+        </ul>
+    {% endif %}
     {% if page.object_list %}
         <ul class="word-grid">
             {% for entry in page %}
@@ -47,7 +54,7 @@
                     <span class="word-title"><span lang="bhd-Deva">{{ entry.headword }}</span><span aria-hidden="true">↗</span></span>
                     {% if entry.spelling == "dialect" %}<span class="tag">{{ entry.get_spelling_display }}</span>{% endif %}
                     {% if entry.ipa %}<span class="ipa">{{ entry.ipa }}</span>{% endif %}
-                    <span lang="hi">{{ entry.meaning_hi|truncatechars:110 }}</span>
+                    {% if entry.meaning_hi %}<span lang="hi">{{ entry.meaning_hi|truncatechars:110 }}</span>{% endif %}
                 </a></li>
             {% endfor %}
         </ul>

@@ -5,6 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>{% block title %}Bhaderwahi Shabd Kosh{% endblock %}</title>
+    <link rel="icon" type="image/png" sizes="48x48" href="{% static 'lexicon/shabd-kosh-icon.png' %}">
     <link rel="stylesheet" href="{% static 'lexicon/style.css' %}">
     <script src="{% static 'lexicon/site.js' %}" defer></script>
 </head>
@@ -12,7 +13,7 @@
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
         <div class="shell site-nav">
-            <a class="brand" href="{% url 'home' %}"><span class="brand-mark" aria-hidden="true" lang="hi">श</span> Bhaderwahi Shabd Kosh</a>
+            <a class="brand" href="{% url 'home' %}"><img class="brand-mark" src="{% static 'lexicon/shabd-kosh-logo.png' %}" alt="" width="42" height="42"><span>Bhaderwahi Shabd Kosh</span></a>
             <nav aria-label="Main">
                 <a href="{% url 'home' %}#browse">Browse</a>
                 {% if user.is_staff %}
