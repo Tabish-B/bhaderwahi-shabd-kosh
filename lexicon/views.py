@@ -42,9 +42,12 @@ def home(request):
     entries = Entry.objects.filter(published=True)
     query = canonical(request.GET.get("q", ""))[:150]
     results, filters = browse_entries(search_entries(entries, query), request.GET)
+    page = Paginator(results, 32).get_page(request.GET.get("page"))
+    start = min(max(1, page.number - 2), max(1, page.paginator.num_pages - 4))
     return render(request, "lexicon/home.html", {
         **filters, "query": query,
-        "page": Paginator(results, 32).get_page(request.GET.get("page")),
+        "page": page,
+        "page_numbers": range(start, min(start + 5, page.paginator.num_pages + 1)),
     })
 
 

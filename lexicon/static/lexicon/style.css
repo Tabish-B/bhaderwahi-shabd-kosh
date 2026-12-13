@@ -161,6 +161,20 @@ a.page-control:hover { border-color: var(--accent); }
 .page-jump label { color: var(--muted); font-size: .86rem; font-weight: 600; }
 .page-jump input[type="number"] { width: 4.35rem; min-height: 2.75rem; padding: .4rem .55rem; color: var(--ink); background: var(--surface); border: 1px solid #aea9a0; border-radius: .45rem; }
 .page-jump button { min-height: 2.75rem; padding: .4rem .8rem; }
+.browse-pagination { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem 1.25rem; padding: .7rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--surface); }
+.page-links { display: flex; gap: .3rem; }
+.page-links .page-control { justify-content: center; white-space: nowrap; }
+.page-links .page-number { min-width: 2.65rem; font-variant-numeric: tabular-nums; }
+.page-number[aria-current="page"] { color: #fff; background: var(--accent-dark); border-color: var(--accent-dark); }
+.browse-pagination .page-jump { margin: 0 0 0 auto; }
+.page-return { display: flex; justify-content: end; margin-top: .8rem; }
+.page-return .page-control { padding-inline: .8rem; }
+@media (max-width: 35rem) {
+    .browse-pagination { display: grid; grid-template-columns: minmax(0, 1fr); padding: .55rem; }
+    .page-links .page-control { flex: 1 1 0; min-width: 0; padding-inline: .15rem; }
+    .page-links .page-direction { display: none; }
+    .browse-pagination .page-jump { grid-column: 1; justify-self: end; }
+}
 .notices li { background: #e5eee1; border: 1px solid #bfccbb; border-radius: .4rem; margin-top: .5rem; padding: .65rem .9rem; }
 .back { display: inline-block; margin-bottom: 1rem; }
 .sr-only, .skip:not(:focus) { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

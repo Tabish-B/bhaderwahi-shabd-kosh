@@ -216,28 +216,46 @@ function showList(entries) {
 
     const navigation = document.querySelector("#pagination");
     const pageFilters = { q: rawQuery, letter, matra, order: order === "desc" ? order : "" };
-    function pageControl(text, number, direction) {
-        const available = number >= 1 && number <= pages;
-        const control = element(available ? "a" : "span", {
-            text,
-            className: available ? "page-control" : "page-control is-disabled",
-        });
-        if (!available) {
-            control.setAttribute("aria-disabled", "true");
-            return control;
-        }
+    function pageHref(number) {
         const search = new URLSearchParams({ page: number });
         for (const [name, value] of Object.entries(pageFilters)) {
             if (value) search.set(name, value);
         }
-        control.rel = direction;
-        control.href = `?${search}#browse`;
+        return `?${search}#browse`;
+    }
+    function pageControl(text, symbol, number, direction) {
+        const available = number >= 1 && number <= pages;
+        const control = element(available ? "a" : "span", {
+            className: available ? "page-control" : "page-control is-disabled",
+        });
+        const arrow = element("span", { text: symbol });
+        arrow.setAttribute("aria-hidden", "true");
+        const label = element("span", { text, className: "page-direction" });
+        control.append(...(direction === "prev" ? [arrow, label] : [label, arrow]));
+        control.setAttribute("aria-label", `${text} page`);
+        if (available) {
+            control.rel = direction;
+            control.href = pageHref(number);
+        } else {
+            control.setAttribute("aria-disabled", "true");
+        }
         return control;
     }
     if (pages > 1) {
-        const counter = element("span", { className: "page-counter" });
-        counter.setAttribute("aria-current", "page");
-        counter.append("Page ", element("strong", { text: String(page) }), ` of ${pages}`);
+        const links = element("div", { className: "page-links" });
+        links.append(pageControl("Previous", "←", page - 1, "prev"));
+        const first = Math.min(Math.max(1, page - 2), Math.max(1, pages - 4));
+        for (let number = first; number <= Math.min(first + 4, pages); number++) {
+            const current = number === page;
+            const control = element(current ? "span" : "a", {
+                text: String(number), className: "page-control page-number",
+            });
+            control.setAttribute("aria-label", current ? `Page ${number} of ${pages}` : `Page ${number}`);
+            if (current) control.setAttribute("aria-current", "page");
+            else control.href = pageHref(number);
+            links.append(control);
+        }
+        links.append(pageControl("Next", "→", page + 1, "next"));
         const jump = element("form", { className: "page-jump" });
         jump.action = "#browse";
         jump.setAttribute("aria-label", "Jump to page");
@@ -255,9 +273,8 @@ function showList(entries) {
             jump.append(input);
         }
         jump.append(label, pageInput, submit);
-        navigation.append(pageControl("← Previous", page - 1, "prev"), counter, pageControl("Next →", page + 1, "next"), jump);
-    } else {
-        navigation.hidden = true;
+        navigation.append(links, jump);
+        navigation.hidden = false;
     }
 }
 

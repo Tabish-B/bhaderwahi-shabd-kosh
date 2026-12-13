@@ -11,7 +11,7 @@
 </head>
 <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="site-header">
+    <header class="site-header" id="top" tabindex="-1">
         <div class="shell site-nav">
             <a class="brand" href="./"><img class="brand-mark" src="shabd-kosh-logo.png" alt="" width="42" height="42"><span class="brand-name">
                 <span class="brand-en">Bhaderwahi Shabd Kosh</span>
@@ -64,7 +64,8 @@
             </div>
             <ul class="active-filters" id="active-filters" aria-label="Active filters" hidden></ul>
             <ul class="word-grid" id="words"></ul>
-            <nav class="pagination" id="pagination" aria-label="Pagination"></nav>
+            <nav class="pagination browse-pagination" id="pagination" aria-label="Pagination" hidden></nav>
+            <div class="page-return"><a class="page-control" href="#top"><span aria-hidden="true">↑</span> Go to top</a></div>
             <noscript>Enable JavaScript to browse the dictionary.</noscript>
         </section>
     </main>
