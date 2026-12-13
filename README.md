@@ -41,4 +41,8 @@ The app starts with an empty dictionary. SQLite and uploaded audio live below th
 
 For hosting, set `DJANGO_DEBUG=0`, `DJANGO_SECRET_KEY`, and `DJANGO_ALLOWED_HOSTS` (comma-separated hosts), run migrations and `collectstatic`, and serve the WSGI app over HTTPS with the collected static files. If needed, configure `DJANGO_CSRF_TRUSTED_ORIGINS` with comma-separated trusted origins. The built-in development server is for local testing.
 
+For an internet-facing editor, use Python 3.11 or newer, install `requirements-hosted.txt`, and set `DJANGO_SETTINGS_MODULE=shabdkosh.hosted_settings` in both the web app and management console. Set `SHABDKOSH_DATA_DIR` to private persistent storage and configure HTTPS redirection at the host. On PythonAnywhere, enable **Force HTTPS** and set `SHABDKOSH_PLATFORM=pythonanywhere` to use the platform's client IP header for login throttling. Serve only `staticfiles/` under `/static/`. Keep the database, recordings, and configuration outside the static mapping.
+
+After migrating a fresh hosted database, run `python manage.py bootstrap_public_words public_dictionary/words.json` to initialize it from the published word list. Create a new host-specific administrator using `python manage.py createsuperuser`. This imports only dictionary fields and leaves local user accounts, ELAN data, and recordings on the original machine.
+
 Run the automated checks with `python manage.py test`.
