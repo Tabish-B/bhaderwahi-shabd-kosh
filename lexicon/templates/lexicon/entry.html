@@ -8,6 +8,12 @@
         {% if entry.spelling %}<span class="tag">{{ entry.get_spelling_display }}</span>{% endif %}
         {% if entry.ipa %}<p class="ipa">{{ entry.ipa }}</p>{% endif %}
         {% if entry.part_of_speech %}<span class="tag">{{ entry.part_of_speech }}</span>{% endif %}
+        {% if entry.voice and entry.voice_public %}
+            <div class="pronunciation">
+                <span>Pronunciation</span>
+                <audio controls preload="none" src="{% url 'play_voice' entry.pk %}" aria-label="Word pronunciation"></audio>
+            </div>
+        {% endif %}
     </header>
     <div class="entry-body">
         <section>

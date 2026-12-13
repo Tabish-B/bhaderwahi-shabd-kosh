@@ -1,0 +1,21 @@
+{% extends "lexicon/base.html" %}
+{% block title %}Remove word | Bhaderwahi Shabd Kosh{% endblock %}
+{% block content %}
+<div class="shell section">
+    {% include "lexicon/staff_nav.html" %}
+    <div class="panel">
+        <h1>Remove <span lang="bhd-Deva">{{ entry.headword }}</span>?</h1>
+        {% if has_sources %}
+            <p>This word has linked source annotations. It will be saved as a draft with its evidence.</p>
+        {% else %}
+            <p>This deletes the entry, its meanings, and any uploaded word clip from the editor.</p>
+        {% endif %}
+        <p>The public site updates with the next export.</p>
+        <form class="actions" method="post">
+            {% csrf_token %}
+            <button class="button danger">{% if has_sources %}Move to drafts{% else %}Delete word{% endif %}</button>
+            <a href="{% url 'edit_entry' entry.pk %}">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

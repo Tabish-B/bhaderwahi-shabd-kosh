@@ -18,7 +18,7 @@
     <main id="main">
         <section class="hero">
             <div class="shell hero-inner">
-                <p class="hero-caption" lang="hi">शब्दकोश</p>
+                <p class="hero-caption">THE BHADERWAHI DICTIONARY</p>
                 <h1>Bhaderwahi<br>Shabd Kosh</h1>
                 <p class="hero-description">Browse Bhaderwahi words in Devanagari. Meanings and pronunciations are added as entries are reviewed.</p>
                 <form class="search" action="#browse" role="search">
@@ -26,12 +26,26 @@
                     <input id="search" name="q" type="search" maxlength="150" placeholder="Search in Devanagari, Hindi, English, or IPA">
                     <button type="submit">Search</button>
                 </form>
+                <div class="hero-script" lang="hi" aria-hidden="true">शब्द<span>कोश</span></div>
             </div>
         </section>
         <section class="shell section" id="browse" aria-labelledby="browse-title">
             <div class="section-heading">
                 <h2 id="browse-title">Browse the dictionary</h2><span id="status" role="status">Loading words…</span>
             </div>
+            <form class="browse-filters" id="filters" action="#browse">
+                <label>Starts with
+                    <select name="letter"><option value="">All letters</option></select>
+                </label>
+                <label>Contains a matra or mark
+                    <select name="matra"><option value="">Any matra or mark</option></select>
+                </label>
+                <label>Sort
+                    <select name="order"><option value="asc">अ → ज्ञ</option><option value="desc">ज्ञ → अ</option></select>
+                </label>
+                <button type="submit">Apply filters</button>
+                <a href="./#browse">Clear all</a>
+            </form>
             <ul class="word-grid" id="words"></ul>
             <nav class="pagination" id="pagination" aria-label="Pagination"></nav>
             <noscript>Enable JavaScript to browse the dictionary.</noscript>

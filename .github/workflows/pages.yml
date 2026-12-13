@@ -27,7 +27,22 @@ jobs:
         run: |
           mkdir -p _site
           cp public_dictionary/index.html public_dictionary/word.html public_dictionary/dictionary.js public_dictionary/words.json _site/
-          cp lexicon/static/lexicon/style.css _site/
+          cp lexicon/static/lexicon/style.css lexicon/static/lexicon/tiro-devanagari-hindi.ttf lexicon/static/lexicon/tiro-OFL.txt _site/
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          from shutil import copyfile
+
+          source = Path("public_dictionary")
+          target = Path("_site/voices")
+          for word in json.loads((source / "words.json").read_text(encoding="utf-8")):
+              if "voice" in word:
+                  name = f"{int(word['id'])}.mp3"
+                  if word["voice"] != name:
+                      raise ValueError("Unexpected public clip name")
+                  target.mkdir(exist_ok=True)
+                  copyfile(source / "voices" / name, target / name)
+          PY
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
         with:

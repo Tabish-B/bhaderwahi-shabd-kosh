@@ -13,6 +13,10 @@ def recording_path(instance, filename):
     return f"{uuid4().hex}{Path(filename).suffix.lower()}"
 
 
+def voice_path(instance, filename):
+    return f"word-voices/{uuid4().hex}.mp3"
+
+
 class Entry(models.Model):
     class Spelling(models.TextChoices):
         STANDARD = "standard", "Standard Devanagari"
@@ -25,6 +29,8 @@ class Entry(models.Model):
     meaning_hi = models.TextField("Hindi meaning", blank=True)
     meaning_en = models.TextField("English meaning", blank=True)
     variants = models.TextField("Variants (one per line)", blank=True)
+    voice = models.FileField(upload_to=voice_path, blank=True)
+    voice_public = models.BooleanField("Allow visitors to hear this clip", default=False)
     published = models.BooleanField(default=False)
 
     class Meta:

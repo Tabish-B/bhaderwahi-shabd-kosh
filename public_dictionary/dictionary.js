@@ -43,6 +43,17 @@ function showWord(entries) {
     if (entry.ipa) header.append(element("p", { text: entry.ipa, className: "ipa" }));
     if (entry.part_of_speech) header.append(element("span", { text: entry.part_of_speech, className: "tag" }));
 
+    if (entry.voice === `${entry.id}.mp3`) {
+        const pronunciation = element("div", { className: "pronunciation" });
+        const audio = element("audio");
+        audio.controls = true;
+        audio.preload = "none";
+        audio.src = `voices/${entry.voice}`;
+        audio.setAttribute("aria-label", "Word pronunciation");
+        pronunciation.append(element("span", { text: "Pronunciation" }), audio);
+        header.append(pronunciation);
+    }
+
     const body = element("div", { className: "entry-body" });
     const meanings = element("section");
     appendMeaning(meanings, "Hindi meaning", entry.meaning_hi || "Meaning pending review.", entry.meaning_hi ? "hi" : "en");
@@ -61,28 +72,75 @@ function wordCard(entry) {
     arrow.setAttribute("aria-hidden", "true");
     title.append(element("span", { text: entry.headword, lang: "bhd-Deva" }), arrow);
     link.append(title);
-    appendSpelling(link, entry);
+    if (entry.spelling === "dialect") appendSpelling(link, entry);
     if (entry.ipa) link.append(element("span", { text: entry.ipa, className: "ipa" }));
     if (entry.meaning_hi) link.append(element("span", { text: entry.meaning_hi.slice(0, 110), lang: "hi" }));
     item.append(link);
     return item;
 }
 
+const initials = "अ आ इ ई उ ऊ ऋ ए ऐ ओ औ अं अः क ख ग घ ङ च छ ज झ ञ ट ठ ड ढ ण त थ द ध न प फ ब भ म य र ल व श ष स ह ळ क्ष त्र श्र ज्ञ".split(" ");
+const matras = "ा ि ी ु ू ृ ॄ ॅ ॉ े ै ो ौ ं ँ ः".split(" ");
+const initialOrder = new Map(initials.map((letter, index) => [letter, index]));
+const collator = new Intl.Collator("hi");
+
+function initialOf(word) {
+    const base = word.normalize("NFD").replace(/[\u093c\u200c\u200d]/g, "");
+    return [3, 2, 1].map((length) => base.slice(0, length)).find((letter) => initialOrder.has(letter));
+}
+
 function showList(entries) {
     const rawQuery = (parameters.get("q") || "").slice(0, 150);
     document.querySelector("#search").value = rawQuery;
     const query = rawQuery.trim().normalize("NFC").toLowerCase();
-    const matches = query ? entries.filter((entry) =>
-        [entry.headword, entry.ipa, entry.meaning_hi, entry.meaning_en, entry.variants]
-            .some((value) => value?.normalize("NFC").toLowerCase().includes(query))
-    ) : entries;
+    const letter = initials.includes(parameters.get("letter")) ? parameters.get("letter") : "";
+    const matra = matras.includes(parameters.get("matra")) ? parameters.get("matra") : "";
+    const order = parameters.get("order") === "desc" ? "desc" : "asc";
+    const filters = document.querySelector("#filters");
+
+    function fillSelect(name, values, selected, prefix = "") {
+        const select = filters.elements.namedItem(name);
+        for (const value of values) {
+            const option = element("option", { text: prefix + value, lang: "hi" });
+            option.value = value;
+            select.append(option);
+        }
+        select.value = selected;
+    }
+    fillSelect("letter", initials, letter);
+    fillSelect("matra", matras, matra, "◌");
+    filters.elements.namedItem("order").value = order;
+    for (const [form, fields] of [
+        [document.querySelector(".search"), { letter, matra, order }],
+        [filters, { q: rawQuery }],
+    ]) {
+        for (const [name, value] of Object.entries(fields)) {
+            if (!value) continue;
+            const input = element("input");
+            Object.assign(input, { type: "hidden", name, value });
+            form.append(input);
+        }
+    }
+
+    const matches = entries.map((entry) => ({ entry, initial: initialOf(entry.headword) }))
+        .filter(({ entry, initial }) =>
+            (!letter || initial === letter) && (!matra || entry.headword.includes(matra)) &&
+            (!query || [entry.headword, entry.ipa, entry.meaning_hi, entry.meaning_en, entry.variants]
+                .some((value) => value?.normalize("NFC").toLowerCase().includes(query))))
+        .sort((a, b) => {
+            const alphabet = (initialOrder.get(a.initial) ?? initials.length) -
+                (initialOrder.get(b.initial) ?? initials.length);
+            return (alphabet || collator.compare(a.entry.headword, b.entry.headword)) *
+                (order === "desc" ? -1 : 1);
+        })
+        .map(({ entry }) => entry);
 
     const pageSize = 24;
     const pages = Math.max(1, Math.ceil(matches.length / pageSize));
     const requestedPage = Number.parseInt(parameters.get("page"), 10) || 1;
     const page = Math.min(Math.max(1, requestedPage), pages);
     const start = (page - 1) * pageSize;
-    status.textContent = query ? `${matches.length.toLocaleString()} results` : `${matches.length.toLocaleString()} word forms`;
+    status.textContent = query || letter || matra ? `${matches.length.toLocaleString()} results` : `${matches.length.toLocaleString()} word forms`;
 
     wordList.append(...matches.slice(start, start + pageSize).map(wordCard));
     if (!matches.length) wordList.append(element("li", { text: "No matching words.", className: "empty" }));
@@ -92,6 +150,9 @@ function showList(entries) {
         const link = element("a", { text });
         const search = new URLSearchParams({ page: number });
         if (rawQuery) search.set("q", rawQuery);
+        if (letter) search.set("letter", letter);
+        if (matra) search.set("matra", matra);
+        if (order === "desc") search.set("order", order);
         link.href = `?${search}#browse`;
         navigation.append(link);
     }

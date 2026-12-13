@@ -1,19 +1,41 @@
 {% extends "lexicon/base.html" %}
-{% block title %}Edit entries | Bhaderwahi Shabd Kosh{% endblock %}
+{% block title %}Words | Bhaderwahi Shabd Kosh{% endblock %}
 {% block content %}
 <div class="shell section">
     {% include "lexicon/staff_nav.html" %}
-    <div class="section-heading"><h1>Dictionary entries</h1><a class="button" href="{% url 'new_entry' %}">New entry</a></div>
-    <form class="search small-search" method="get" role="search">
-        <label for="editor-search" class="sr-only">Search entries</label>
-        <input type="search" id="editor-search" name="q" value="{{ query }}" maxlength="150" placeholder="Search entries">
-        <button>Search</button>
-    </form>
-    <ul class="result-list">
+    <div class="section-heading"><h1>Words</h1><a class="button" href="{% url 'new_entry' %}">Add word</a></div>
+    <div class="editor-tools">
+        <form class="search" method="get" role="search">
+            <label class="sr-only" for="editor-search">Find a word</label>
+            <input type="search" id="editor-search" name="q" value="{{ query }}" maxlength="150" placeholder="Find a word or meaning">
+            <button>Search</button>
+            {% if state %}<input type="hidden" name="state" value="{{ state }}">{% endif %}
+        </form>
+        <form class="filters" method="get" aria-label="Filter words">
+            <label>Show
+                <select name="state">
+                    <option value="">All words</option>
+                    <option value="needs-meaning"{% if state == "needs-meaning" %} selected{% endif %}>Missing meaning</option>
+                    <option value="needs-voice"{% if state == "needs-voice" %} selected{% endif %}>Missing pronunciation</option>
+                    <option value="drafts"{% if state == "drafts" %} selected{% endif %}>Drafts</option>
+                </select>
+            </label>
+            {% if query %}<input type="hidden" name="q" value="{{ query }}">{% endif %}
+            <button class="outline">Apply</button>
+        </form>
+    </div>
+    <ul class="result-list editor-results">
         {% for entry in page %}
-            <li><a href="{% url 'edit_entry' entry.pk %}"><strong lang="bhd-Deva">{{ entry.headword }}</strong><span lang="hi">{{ entry.meaning_hi|truncatechars:110 }}</span><span class="tag">{{ entry.published|yesno:"Published,Draft" }}</span><span aria-hidden="true">→</span></a></li>
+            <li><a href="{% url 'edit_entry' entry.pk %}">
+                <strong class="editor-word" lang="bhd-Deva">{{ entry.headword }}</strong>
+                {% if entry.meaning_hi or entry.meaning_en %}
+                    <span>{{ entry.meaning_hi|default:entry.meaning_en|truncatechars:90 }}</span>
+                {% else %}<span class="subtle">Meaning needed</span>{% endif %}
+                <span class="tag">{{ entry.published|yesno:"Public,Draft" }}{% if entry.voice %} · Audio{% endif %}</span>
+                <span>Edit <span aria-hidden="true">↗</span></span>
+            </a></li>
         {% empty %}
-            <li class="empty">No entries found.</li>
+            <li class="empty">No words found.</li>
         {% endfor %}
     </ul>
     {% include "lexicon/pagination.html" %}

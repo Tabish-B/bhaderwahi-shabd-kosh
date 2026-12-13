@@ -29,7 +29,9 @@ The importer supports a single standard ELAN annotation document with both tiers
 
 ## Data and hosting
 
-The public GitHub Pages site serves the published word list in `public_dictionary/words.json`. Use the local editor to add meanings, then run `python manage.py export_site_words public_dictionary/words.json` and push the updated snapshot to `main` to refresh the site. The snapshot contains only public dictionary fields. The authenticated editor and CSV export run in Django.
+The public GitHub Pages site serves the published word list in `public_dictionary/words.json`. Use the local editor to add meanings, then run `python manage.py export_site_words public_dictionary/words.json` and push the updated snapshot to `main` to refresh the site. The authenticated editor and CSV export run in Django. Give each JRF a separate staff account through Django administration.
+
+Pronunciation uploads are stored in the private recordings directory. To export public word clips, mark each clip as cleared by its speaker and run the export with `--include-voices`. This copies only cleared clips attached to published words. Review the generated clips before committing them along with the snapshot. The Pages workflow uploads only clips referenced by that snapshot.
 
 To add word forms locally from ELAN, run `python manage.py seed_words /path/to/eaf-folder` after migrating. The command extracts Devanagari forms from Tier 1 and identifies headwords and explicit IPA in Tier 3. It preserves existing meanings and draft visibility. Review the forms and any IPA before adding definitions.
 

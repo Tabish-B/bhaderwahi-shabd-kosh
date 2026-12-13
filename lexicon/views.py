@@ -3,16 +3,19 @@ import subprocess
 
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
+from django.core.files.base import ContentFile
 from django.core.paginator import Paginator
 from django.db import transaction
 from django.db.models import Q
+from django.db.models.deletion import ProtectedError
 from django.http import FileResponse, Http404, HttpResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils.http import urlencode
 from django.views.decorators.http import require_GET, require_http_methods, require_POST
 
-from .audio import clip, probe
+from .audio import clip, probe, word_voice
+from .browse import browse_entries
 from .elan import Eaf, ImportProblem, import_eaf
 from .forms import EntryForm, ImportForm, ReviewForm
 from .models import Entry, Occurrence, Recording, TierPreset, canonical
@@ -31,9 +34,10 @@ def search_entries(entries, query):
 def home(request):
     entries = Entry.objects.filter(published=True)
     query = canonical(request.GET.get("q", ""))[:150]
+    results, filters = browse_entries(search_entries(entries, query), request.GET)
     return render(request, "lexicon/home.html", {
-        "query": query,
-        "page": Paginator(search_entries(entries, query), 24).get_page(request.GET.get("page")),
+        **filters, "query": query,
+        "page": Paginator(results, 24).get_page(request.GET.get("page")),
     })
 
 
@@ -43,6 +47,20 @@ def entry_detail(request, pk):
     examples = entry.occurrences.filter(active=True, public_example=True, status=Occurrence.Status.LINKED
                                         ).select_related("segment__batch", "recording")
     return render(request, "lexicon/entry.html", {"entry": entry, "examples": examples})
+
+
+@require_GET
+def play_voice(request, pk):
+    entries = Entry.objects.exclude(voice="")
+    if not request.user.is_staff or not request.user.is_active:
+        entries = entries.filter(published=True, voice_public=True)
+    entry = get_object_or_404(entries, pk=pk)
+    try:
+        response = FileResponse(entry.voice.open("rb"), content_type="audio/mpeg")
+    except OSError as error:
+        raise Http404("Pronunciation unavailable.") from error
+    response["Cache-Control"] = "private, no-store"
+    return response
 
 
 @require_GET
@@ -197,8 +215,16 @@ def review(request, pk):
 @require_GET
 def editor_entries(request):
     query = canonical(request.GET.get("q", ""))[:150]
-    page = Paginator(search_entries(Entry.objects.all(), query), 30).get_page(request.GET.get("page"))
-    return render(request, "lexicon/editor_entries.html", {"page": page, "query": query})
+    state = request.GET.get("state", "")
+    entries = search_entries(Entry.objects.all(), query)
+    if state == "needs-meaning":
+        entries = entries.filter(meaning_hi="", meaning_en="")
+    elif state == "drafts":
+        entries = entries.filter(published=False)
+    elif state == "needs-voice":
+        entries = entries.filter(voice="")
+    page = Paginator(entries, 30).get_page(request.GET.get("page"))
+    return render(request, "lexicon/editor_entries.html", {"page": page, "query": query, "state": state})
 
 
 @staff
@@ -214,17 +240,65 @@ def edit_entry(request, pk=None):
         initial["headword"] = item.token
         if item.segment.batch.word_aligned:
             initial["ipa"] = item.segment.ipa[:200]
-    form = EntryForm(request.POST or None, instance=entry, initial=initial)
+    form = EntryForm(request.POST or None, request.FILES or None, instance=entry, initial=initial)
     if request.method == "POST" and form.is_valid():
-        with transaction.atomic():
-            entry = form.save()
-        messages.success(request, "Dictionary entry saved.")
-        if item:
-            return redirect(reverse("review", args=[item.pk]) + "?" + urlencode({
-                "entry": entry.pk, "q": entry.headword,
-            }))
-        return redirect("editor_entries")
+        upload = form.cleaned_data["voice_upload"]
+        try:
+            prepared_voice = word_voice(upload) if upload else None
+        except ImportProblem as error:
+            form.add_error("voice_upload", str(error))
+        else:
+            saved = form.save(commit=False)
+            new_file = ""
+            try:
+                with transaction.atomic():
+                    previous = Entry.objects.get(pk=saved.pk).voice if saved.pk else None
+                    if prepared_voice:
+                        saved.voice.save("pronunciation.mp3", ContentFile(prepared_voice), save=False)
+                        new_file = saved.voice.name
+                    elif form.cleaned_data["remove_voice"]:
+                        saved.voice = ""
+                    elif previous is not None:
+                        saved.voice = previous.name or ""
+                    if not saved.voice:
+                        saved.voice_public = False
+                    saved.save()
+                    if previous and saved.voice.name != previous.name:
+                        transaction.on_commit(lambda: previous.delete(save=False), robust=True)
+            except Exception:
+                if new_file:
+                    saved.voice.storage.delete(new_file)
+                raise
+            messages.success(request, "Dictionary entry saved.")
+            if item:
+                return redirect(reverse("review", args=[item.pk]) + "?" + urlencode({
+                    "entry": saved.pk, "q": saved.headword,
+                }))
+            if request.POST.get("continue"):
+                return redirect("edit_entry", pk=saved.pk)
+            return redirect("editor_entries")
     return render(request, "lexicon/edit_entry.html", {"entry": entry, "item": item, "form": form})
+
+
+@staff
+@require_http_methods(["GET", "POST"])
+def remove_entry(request, pk):
+    entry = get_object_or_404(Entry, pk=pk)
+    if request.method == "POST":
+        voice = entry.voice
+        try:
+            with transaction.atomic():
+                entry.delete()
+                if voice:
+                    transaction.on_commit(lambda: voice.delete(save=False), robust=True)
+        except ProtectedError:
+            entry.published = False
+            entry.save(update_fields=["published"])
+            messages.success(request, "Word removed from the dictionary. Its draft and linked source evidence were kept.")
+        else:
+            messages.success(request, "Word deleted.")
+        return redirect("editor_entries")
+    return render(request, "lexicon/remove_entry.html", {"entry": entry, "has_sources": entry.occurrences.exists()})
 
 
 def spreadsheet_cell(value):

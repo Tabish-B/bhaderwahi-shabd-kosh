@@ -7,6 +7,7 @@ from lexicon import views
 urlpatterns = [
     path("", views.home, name="home"),
     path("word/<int:pk>/", views.entry_detail, name="entry_detail"),
+    path("word/<int:pk>/voice/", views.play_voice, name="play_voice"),
     path("clip/<int:pk>/", views.play, name="play"),
     path("staff/login/", auth_views.LoginView.as_view(), name="login"),
     path("staff/logout/", auth_views.LogoutView.as_view(), name="logout"),
@@ -18,6 +19,7 @@ urlpatterns = [
     path("staff/entries/", views.editor_entries, name="editor_entries"),
     path("staff/entries/new/", views.edit_entry, name="new_entry"),
     path("staff/entries/<int:pk>/", views.edit_entry, name="edit_entry"),
+    path("staff/entries/<int:pk>/remove/", views.remove_entry, name="remove_entry"),
     path("staff/export/", views.export, name="export"),
     path("admin/", admin.site.urls),
 ]

@@ -55,12 +55,27 @@ class ImportForm(forms.Form):
 
 
 class EntryForm(forms.ModelForm):
+    voice_upload = forms.FileField(
+        label="Upload pronunciation", required=False,
+        help_text="A recording of this word only, up to 15 seconds and 10 MB.",
+        widget=forms.FileInput(attrs={"accept": "audio/*,.webm,.opus"}),
+    )
+    remove_voice = forms.BooleanField(label="Remove current clip", required=False)
+
     class Meta:
         model = Entry
-        fields = ["headword", "spelling", "ipa", "part_of_speech", "meaning_hi", "meaning_en", "variants", "published"]
+        fields = ["headword", "spelling", "ipa", "part_of_speech", "meaning_hi", "meaning_en", "variants",
+                  "voice_public", "published"]
         widgets = {field: forms.Textarea(attrs={"rows": 3}) for field in ["meaning_hi", "meaning_en", "variants"]}
         help_texts = {"meaning_hi": "For multiple senses, enter one numbered meaning per line.",
-                      "published": "Make this reviewed entry visible in the public dictionary."}
+                      "published": "Include this entry in the next public dictionary export.",
+                      "voice_public": "Enable only with the speaker’s permission."}
+
+    def clean_voice_upload(self):
+        upload = self.cleaned_data["voice_upload"]
+        if upload and upload.size > 10 * 1024 * 1024:
+            raise forms.ValidationError("Use an audio file of at most 10 MB.")
+        return upload
 
     def clean_headword(self):
         return canonical(self.cleaned_data["headword"])

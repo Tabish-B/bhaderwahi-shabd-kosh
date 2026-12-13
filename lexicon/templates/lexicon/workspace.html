@@ -3,7 +3,9 @@
 {% block content %}
 <div class="shell section">
     {% include "lexicon/staff_nav.html" %}
-    <h1>Editor workspace</h1>
+    <h1>Source recordings</h1>
+    <p class="subtle">This panel lists ELAN files paired with audio for segment review. The word list was extracted separately from the full EAF collection.</p>
+    <p><a href="{% url 'queue' %}">Open annotation review queue</a></p>
     <div class="stats">
         <a href="{% url 'queue' %}"><strong>{{ pending }}</strong> candidates to review</a>
         <a href="{% url 'editor_entries' %}"><strong>{{ published }}</strong> published entries</a>

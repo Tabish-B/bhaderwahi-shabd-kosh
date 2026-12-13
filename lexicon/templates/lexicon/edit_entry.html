@@ -1,14 +1,43 @@
 {% extends "lexicon/base.html" %}
-{% block title %}{% if entry %}Edit {{ entry.headword }}{% else %}New entry{% endif %} | Bhaderwahi Shabd Kosh{% endblock %}
+{% block title %}{% if entry %}Edit {{ entry.headword }}{% else %}Add word{% endif %} | Bhaderwahi Shabd Kosh{% endblock %}
 {% block content %}
 <div class="shell section">
     {% include "lexicon/staff_nav.html" %}
-    {% if item %}<a class="back" href="{% url 'review' item.pk %}">← Source annotation</a>{% endif %}
-    <h1>{% if entry %}Edit dictionary entry{% else %}New dictionary entry{% endif %}</h1>
-    <form class="panel form" method="post">
+    {% if item %}<a class="back" href="{% url 'review' item.pk %}">← Source annotation</a>{% else %}<a class="back" href="{% url 'editor_entries' %}">← All words</a>{% endif %}
+    <div class="section-heading">
+        {% if entry %}<h1 class="editor-word" lang="bhd-Deva">{{ entry.headword }}</h1>{% else %}<h1>Add word</h1>{% endif %}
+        {% if entry.published %}<a href="{% url 'entry_detail' entry.pk %}">View word ↗</a>{% endif %}
+    </div>
+    <form class="panel form editor-form" method="post" enctype="multipart/form-data">
         {% csrf_token %}
-        {{ form.as_div }}
-        <button>Save entry</button>
+        {{ form.non_field_errors }}
+        <fieldset class="form">
+            <legend>Word and meanings</legend>
+            <div>{{ form.headword.as_field_group }}</div>
+            <div>{{ form.meaning_hi.as_field_group }}</div>
+            <div>{{ form.meaning_en.as_field_group }}</div>
+        </fieldset>
+        <fieldset class="form">
+            <legend>Spelling and pronunciation</legend>
+            <div>{{ form.spelling.as_field_group }}</div>
+            <div>{{ form.ipa.as_field_group }}</div>
+            {% if entry.voice %}
+                <audio controls preload="none" src="{% url 'play_voice' entry.pk %}" aria-label="Current pronunciation clip"></audio>
+                <div>{{ form.remove_voice.as_field_group }}</div>
+            {% endif %}
+            <div>{{ form.voice_upload.as_field_group }}</div>
+            <div>{{ form.voice_public.as_field_group }}</div>
+        </fieldset>
+        <details{% if form.part_of_speech.errors or form.variants.errors %} open{% endif %}>
+            <summary>Part of speech and variants</summary>
+            <div class="form optional-fields"><div>{{ form.part_of_speech.as_field_group }}</div><div>{{ form.variants.as_field_group }}</div></div>
+        </details>
+        <div>{{ form.published.as_field_group }}</div>
+        <div class="actions">
+            <button>Save and return</button>
+            {% if not item %}<button class="outline" name="continue" value="1">Save and stay</button>{% endif %}
+            {% if entry %}<a class="danger" href="{% url 'remove_entry' entry.pk %}">Remove word</a>{% endif %}
+        </div>
     </form>
 </div>
 {% endblock %}

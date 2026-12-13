@@ -10,6 +10,7 @@ from .elan import ImportProblem
 
 FORMATS = {"wav": "wav", "mp3": "mp3", "flac": "flac", "ogg": "ogg",
            "opus": "ogg", "m4a": "mov", "aac": "aac", "webm": "matroska"}
+MAX_WORD_VOICE_MS = 15_000
 
 
 def probe(upload):
@@ -43,14 +44,33 @@ def probe(upload):
 
 
 def clip(recording, start_ms, end_ms):
-    path = Path(recording.audio.path)
+    return clip_path(Path(recording.audio.path), start_ms, end_ms)
+
+
+def word_voice(upload):
+    _, duration = probe(upload)
+    if duration > MAX_WORD_VOICE_MS:
+        raise ImportProblem("Use a pronunciation clip of 15 seconds or less.")
+    with NamedTemporaryFile(suffix=Path(upload.name).suffix.lower()) as source:
+        for chunk in upload.chunks():
+            source.write(chunk)
+        source.flush()
+        try:
+            with clip_path(Path(source.name), 0, duration) as encoded:
+                return encoded.read()
+        except (OSError, subprocess.SubprocessError) as error:
+            raise ImportProblem("Could not prepare the pronunciation clip.") from error
+
+
+def clip_path(path, start_ms, end_ms):
     output = TemporaryFile()
     try:
         subprocess.run(
             ["ffmpeg", "-nostdin", "-v", "error", "-protocol_whitelist", "file,pipe",
              "-f", FORMATS[path.suffix.lstrip(".")], "-ss", f"{start_ms / 1000:.3f}",
              "-i", str(path), "-map", "0:a:0", "-t", f"{(end_ms - start_ms) / 1000:.3f}",
-             "-vn", "-ac", "1", "-ar", "24000", "-c:a", "libmp3lame", "-f", "mp3", "pipe:1"],
+             "-map_metadata", "-1", "-vn", "-ac", "1", "-ar", "24000", "-c:a", "libmp3lame",
+             "-f", "mp3", "pipe:1"],
             stdout=output, stderr=subprocess.DEVNULL, timeout=45, check=True,
         )
         output.seek(0)

@@ -10,6 +10,7 @@ from urllib.parse import urlencode
 from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
@@ -177,3 +178,54 @@ class DictionaryWorkflowTests(TestCase):
     def test_editor_routes_require_staff(self):
         self.assertRedirects(self.visitor.get(reverse("ingest")), "/staff/login/?next=/staff/import/")
         self.assertRedirects(self.visitor.get(reverse("export")), "/staff/login/?next=/staff/export/")
+
+    def test_word_voice_visibility_export_and_deletion(self):
+        self.assertRedirects(self.client.post(reverse("new_entry"), {
+            "headword": "पाणी", "published": "on", "voice_upload": audio_upload(),
+        }), reverse("editor_entries"))
+        entry = Entry.objects.get()
+        playback = reverse("play_voice", args=[entry.pk])
+        edit = reverse("edit_entry", args=[entry.pk])
+        delete = reverse("remove_entry", args=[entry.pk])
+        self.assertEqual(self.visitor.get(playback).status_code, 404)
+        staff_clip = self.client.get(playback)
+        self.assertEqual(staff_clip["Content-Type"], "audio/mpeg")
+        staff_clip.close()
+        target = Path(settings.MEDIA_ROOT) / "snapshot.json"
+        call_command("export_site_words", target, include_voices=True, stdout=io.StringIO())
+        self.assertNotIn('"voice"', target.read_text())
+        self.client.post(edit, {"headword": entry.headword, "published": "on", "voice_public": "on"})
+        public_clip = self.visitor.get(playback)
+        self.assertEqual(public_clip.status_code, 200)
+        public_clip.close()
+        call_command("export_site_words", target, include_voices=True, stdout=io.StringIO())
+        self.assertIn(f'"voice": "{entry.pk}.mp3"', target.read_text())
+        self.assertTrue((target.parent / "voices" / f"{entry.pk}.mp3").is_file())
+        self.assertContains(self.client.get(delete), "Delete word")
+        original_clip = Path(entry.voice.path)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.assertRedirects(self.client.post(delete), reverse("editor_entries"))
+        self.assertFalse(Entry.objects.exists())
+        self.assertFalse(original_clip.exists())
+
+    def test_removing_a_word_with_sources_preserves_its_review(self):
+        self.import_file("first", "पाणी", "paːɳi")
+        item = Occurrence.objects.get()
+        entry = Entry.objects.create(headword=item.token, published=True)
+        self.link(item, entry)
+        self.assertRedirects(self.client.post(reverse("remove_entry", args=[entry.pk])), reverse("editor_entries"))
+        entry.refresh_from_db()
+        item.refresh_from_db()
+        self.assertFalse(entry.published)
+        self.assertEqual(item.entry_id, entry.pk)
+
+
+class DictionaryBrowseTests(TestCase):
+    def test_browse_filters_combine_and_keep_conjuncts_separate(self):
+        for word in ("अचार", "काला", "क्षमा", "ज्ञानी", "किरण"):
+            Entry.objects.create(headword=word, published=True)
+        visible = self.client.get(reverse("home"), {"letter": "क", "matra": "ा"})
+        self.assertEqual([entry.headword for entry in visible.context["page"]], ["काला"])
+        reversed_page = self.client.get(reverse("home"), {"order": "desc"}).context["page"]
+        self.assertEqual(reversed_page[0].headword, "ज्ञानी")
+        self.assertEqual(reversed_page[-1].headword, "अचार")
