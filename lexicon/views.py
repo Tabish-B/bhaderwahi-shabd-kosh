@@ -33,6 +33,11 @@ def search_entries(entries, query):
 
 
 @require_GET
+def health(request):
+    return HttpResponse(status=204)
+
+
+@require_GET
 def home(request):
     entries = Entry.objects.filter(published=True)
     query = canonical(request.GET.get("q", ""))[:150]

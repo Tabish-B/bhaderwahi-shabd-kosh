@@ -45,4 +45,8 @@ For an internet-facing editor, use Python 3.11 or newer, install `requirements-h
 
 After migrating a fresh hosted database, run `python manage.py bootstrap_public_words public_dictionary/words.json` to initialize it from the published word list. Create a new host-specific administrator using `python manage.py createsuperuser`. This imports only dictionary fields and leaves local user accounts, ELAN data, and recordings on the original machine.
 
+The Render deployment uses `render.yaml` and the Dockerfile. Provide the connection URL of a Neon PostgreSQL database and credentials scoped to a private Neon Object Storage bucket as the environment values requested by the Blueprint. The editor accesses audio through its authenticated application routes. Free Render services can sleep, so the first request after inactivity may take longer.
+
+To move an existing editor, use the old host's Django settings to run `python manage.py editor_bundle --export /private/editor.zip`. Transfer the bundle through a private channel and run `python manage.py editor_bundle --restore /private/editor.zip` against the migrated, empty destination. The bundle contains staff password hashes, saved dictionary work and any private source review data or media already stored in that editor. Treat it as a private database backup. The command excludes browser sessions and login history.
+
 Run the automated checks with `python manage.py test`.

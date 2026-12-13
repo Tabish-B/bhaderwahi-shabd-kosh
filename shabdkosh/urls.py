@@ -5,6 +5,7 @@ from django.urls import path
 from lexicon import views
 
 urlpatterns = [
+    path("health/", views.health, name="health"),
     path("", views.home, name="home"),
     path("word/<int:pk>/", views.entry_detail, name="entry_detail"),
     path("word/<int:pk>/voice/", views.play_voice, name="play_voice"),

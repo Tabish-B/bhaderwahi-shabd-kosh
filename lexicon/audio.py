@@ -3,6 +3,7 @@ import subprocess
 from hashlib import sha256
 from math import ceil, isfinite
 from pathlib import Path
+from shutil import copyfileobj
 from tempfile import NamedTemporaryFile, TemporaryFile
 
 from .elan import ImportProblem
@@ -44,7 +45,15 @@ def probe(upload):
 
 
 def clip(recording, start_ms, end_ms):
-    return clip_path(Path(recording.audio.path), start_ms, end_ms)
+    source = recording.audio
+    try:
+        path = Path(source.path)
+    except NotImplementedError:
+        with source.open("rb") as stored, NamedTemporaryFile(suffix=Path(source.name).suffix) as temporary:
+            copyfileobj(stored, temporary)
+            temporary.flush()
+            return clip_path(Path(temporary.name), start_ms, end_ms)
+    return clip_path(path, start_ms, end_ms)
 
 
 def word_voice(upload):

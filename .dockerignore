@@ -1,0 +1,12 @@
+*
+!Dockerfile
+!requirements.txt
+!requirements-hosted.txt
+!requirements-render.txt
+!manage.py
+!lexicon/
+!lexicon/**
+!shabdkosh/
+!shabdkosh/**
+**/__pycache__/
+**/*.pyc

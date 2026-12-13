@@ -9,11 +9,14 @@ from urllib.parse import urlencode
 
 from django.conf import settings
 from django.contrib.auth import get_user_model
+from django.core.files.base import ContentFile
+from django.core.files.storage import Storage
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.core.management import call_command
 from django.test import Client, TestCase, override_settings
 from django.urls import reverse
 
+from .audio import clip
 from .elan import Eaf, ImportProblem
 from .management.commands.backfill_ipa import aligned_word_ipa
 from .models import EafImport, Entry, Occurrence, Recording, TierPreset
@@ -157,6 +160,19 @@ class DictionaryWorkflowTests(TestCase):
         self.assertContains(response, "no word candidates")
         self.assertFalse(Recording.objects.exists())
         self.assertEqual(list(Path(settings.MEDIA_ROOT).glob("*")), [])
+
+    def test_recording_clip_from_storage_without_local_paths(self):
+        wav = audio_upload().read()
+
+        class RemoteStorage(Storage):
+            def _open(self, name, mode="rb"):
+                return ContentFile(wav, name=name)
+
+        storage = RemoteStorage()
+        recording = Recording(audio="sample.wav")
+        recording.audio.storage = storage
+        with clip(recording, 100, 600) as extracted:
+            self.assertTrue(extracted.read())
 
     def test_separate_ipa_eaf_matches_time_instead_of_annotation_id(self):
         primary = annotation_file("पाणी", "")

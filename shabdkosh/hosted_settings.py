@@ -31,8 +31,11 @@ AUTHENTICATION_BACKENDS = [
 
 def client_ip(request):
     address = request.META.get("REMOTE_ADDR", "")
-    if os.environ.get("SHABDKOSH_PLATFORM") == "pythonanywhere":
+    platform = os.environ.get("SHABDKOSH_PLATFORM")
+    if platform == "pythonanywhere":
         address = request.META.get("HTTP_X_REAL_IP", address)
+    elif platform == "render":
+        address = request.META.get("HTTP_TRUE_CLIENT_IP", address)
     try:
         return str(ip_address(address))
     except ValueError:
