@@ -25,7 +25,7 @@ if DATABASES["default"]["ENGINE"] != "django.db.backends.postgresql":
     raise ImproperlyConfigured("Render hosting requires persistent PostgreSQL storage.")
 DATABASES["default"].setdefault("OPTIONS", {}).update(
     sslmode="verify-full",
-    sslrootcert="/etc/ssl/certs/ca-certificates.crt",
+    sslrootcert=os.environ.get("PGSSLROOTCERT", "/etc/ssl/certs/ca-certificates.crt"),
 )
 
 storage_endpoint = required("MEDIA_S3_ENDPOINT")
