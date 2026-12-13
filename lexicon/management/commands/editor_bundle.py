@@ -1,15 +1,18 @@
+import json
 from pathlib import Path
 from shutil import copyfileobj
 from tempfile import NamedTemporaryFile, TemporaryDirectory
 from zipfile import ZIP_DEFLATED, ZipFile
 
 from django.contrib.auth import get_user_model
+from django.core import serializers
 from django.core.files import File
 from django.core.files.storage import default_storage
 from django.core.files.utils import validate_file_name
 from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
-from django.db import transaction
+from django.core.management.color import no_style
+from django.db import connection, transaction
 
 from lexicon.models import Entry, Recording
 
@@ -62,9 +65,19 @@ class Command(BaseCommand):
                 if Entry.objects.exists() or Recording.objects.exists() or get_user_model().objects.exists():
                     raise CommandError("Restore into a fresh editor database to preserve any existing work.")
                 fixture = Path(workspace) / "editor.json"
-                with bundle.open("editor.json") as data, fixture.open("wb") as target:
-                    copyfileobj(data, target)
-                call_command("loaddata", str(fixture), verbosity=0)
+                with bundle.open("editor.json") as data:
+                    rows = json.load(data)
+                entry_rows = [row for row in rows if row["model"] == "lexicon.entry"]
+                other_rows = [row for row in rows if row["model"] != "lexicon.entry"]
+                # Entries have no foreign keys and can be inserted before their linked records.
+                entries = serializers.deserialize("python", entry_rows)
+                Entry.objects.bulk_create([entry.object for entry in entries], batch_size=500)
+                if other_rows:
+                    fixture.write_text(json.dumps(other_rows), encoding="utf-8")
+                    call_command("loaddata", str(fixture), verbosity=0)
+                with connection.cursor() as cursor:
+                    for sql in connection.ops.sequence_reset_sql(no_style(), [Entry]):
+                        cursor.execute(sql)
                 expected = media_names()
                 members = bundle.namelist()
                 if len(members) != len(expected) + 1 or set(members) != {"editor.json", *("media/" + name for name in expected)}:
