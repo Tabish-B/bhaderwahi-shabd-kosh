@@ -10,3 +10,5 @@
 @@ -2873 +2874 @@
 -			utf16ToGrapheme[u] = i;
 +			utf16ToGrapheme.fill(i, u, u + chars[i].length);
+@@ -2901,0 +2903 @@
++				if (glyph.ax === 0 && /^[\u200c\u200d]+$/u.test(clusterText)) continue;

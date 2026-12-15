@@ -435,6 +435,8 @@ a.page-control:hover { border-color: var(--accent); }
     .stroke-stage.is-complete :is(.stroke-guide, [data-tegaki="overlay"]) { transition: color .18s, -webkit-text-stroke-color .18s; }
     .stroke-stage.is-complete [data-tegaki="canvas"] { transition: opacity .18s; }
 }
+.stroke-stage.has-final-halant.is-complete [data-tegaki="overlay"] { font-family: var(--serif); transition: none; }
+.stroke-stage.has-final-halant.is-complete [data-tegaki="canvas"] { transition: none; }
 .stroke-replay { color: var(--accent-dark); background: var(--surface); border-color: var(--line); font-size: .84rem; min-height: 2.75rem; padding-inline: .72rem; }
 .stroke-replay:hover { background: #f3e9df; border-color: var(--accent); }
 .brand, .staff-nav, .editor-tools form, .source-filters label,

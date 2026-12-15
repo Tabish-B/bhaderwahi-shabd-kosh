@@ -1,7 +1,11 @@
 function enhanceWriting(panel) {
     const word = panel.dataset.brushWord.trim();
+    // Force the font to draw a visible final halant instead of a half form.
+    const finalHalant = /\u094d[\u200c\u200d]?$/u;
+    const traceWord = word.replace(finalHalant, "\u094d\u200c");
     const stage = document.createElement("div");
     stage.className = "stroke-stage";
+    if (finalHalant.test(word)) stage.classList.add("has-final-halant");
     stage.setAttribute("aria-hidden", "true");
     const guide = document.createElement("div");
     guide.className = "stroke-guide";
@@ -27,8 +31,9 @@ function enhanceWriting(panel) {
         starting = true;
         try {
             const { TegakiEngine, tillana } = await import("./brush/engine.mjs");
+            stage.replaceChildren();
             engine = new TegakiEngine(stage, {
-                text: word,
+                text: traceWord,
                 font: tillana,
                 color: "#252b43",
                 fallbackFont: '"Tiro Devanagari", serif',
