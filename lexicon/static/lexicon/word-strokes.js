@@ -3,6 +3,10 @@ function enhanceWriting(panel) {
     const stage = document.createElement("div");
     stage.className = "stroke-stage";
     stage.setAttribute("aria-hidden", "true");
+    const guide = document.createElement("div");
+    guide.className = "stroke-guide";
+    guide.textContent = word;
+    stage.append(guide);
 
     const replay = document.createElement("button");
     replay.type = "button";
@@ -15,6 +19,7 @@ function enhanceWriting(panel) {
     let starting = false;
     async function play() {
         if (engine) {
+            stage.classList.remove("is-complete");
             engine.restart();
             return;
         }
@@ -26,18 +31,19 @@ function enhanceWriting(panel) {
                 text: word,
                 font: tillana,
                 color: "#252b43",
+                fallbackFont: '"Tiro Devanagari", serif',
+                quality: { clipText: 2 },
                 time: {
                     mode: "uncontrolled",
                     duration: Math.min(3.8, 1.15 + word.length * .18),
-                    onTimeChange: (time) => {
-                        if (time <= 0 || panel.classList.contains("is-writing") || !engine?.strokes.length) return;
-                        panel.classList.add("is-writing");
-                        replay.textContent = "Replay brush strokes";
-                    },
                 },
+                onComplete: () => stage.classList.add("is-complete"),
             });
+            replay.textContent = "Replay brush strokes";
         } catch {
-            panel.hidden = true;
+            stage.replaceChildren(guide);
+            stage.classList.add("is-complete");
+            replay.hidden = true;
         }
     }
 

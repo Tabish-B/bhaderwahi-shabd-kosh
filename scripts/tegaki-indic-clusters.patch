@@ -1,0 +1,12 @@
+# Tegaki 1.1.0: HarfBuzz glyphs can start inside a browser grapheme, such as the
+# final क् in अक्क्. Map each UTF-16 offset to its grapheme for timing and layout.
+--- render-elements-h_jOHgVR.mjs
++++ render-elements-h_jOHgVR.mjs
+@@ -2216 +2216 @@
+-	for (let i = 0; i < chars.length; i++) utf16ToGrapheme[graphemeStartU[i]] = i;
++	for (let i = 0; i < chars.length; i++) utf16ToGrapheme.fill(i, graphemeStartU[i], graphemeStartU[i] + chars[i].length);
+@@ -2287,0 +2288 @@
++			if (assigned.has(gIdx)) continue;
+@@ -2873 +2874 @@
+-			utf16ToGrapheme[u] = i;
++			utf16ToGrapheme.fill(i, u, u + chars[i].length);
