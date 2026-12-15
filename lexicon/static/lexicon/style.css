@@ -165,6 +165,7 @@ a.page-control:hover { border-color: var(--accent); }
 .page-links { display: flex; gap: .3rem; }
 .page-links .page-control { justify-content: center; white-space: nowrap; }
 .page-links .page-number { min-width: 2.65rem; font-variant-numeric: tabular-nums; }
+.page-ellipsis { display: grid; place-items: center; padding-inline: .15rem; color: var(--muted); }
 .page-number[aria-current="page"] { color: #fff; background: var(--accent-dark); border-color: var(--accent-dark); }
 .browse-pagination .page-jump { margin: 0 0 0 auto; }
 .back-to-top-dock {
@@ -193,6 +194,7 @@ a.page-control:hover { border-color: var(--accent); }
 .back-to-top:hover { color: white; background: var(--accent-dark); border-color: var(--accent-dark); }
 @media (max-width: 35rem) {
     .browse-pagination { display: grid; grid-template-columns: minmax(0, 1fr); padding: .55rem; }
+    .page-links { gap: .2rem; }
     .page-links .page-control { flex: 1 1 0; min-width: 0; padding-inline: .15rem; }
     .page-links .page-direction { display: none; }
     .browse-pagination .page-jump { grid-column: 1; justify-self: end; }

@@ -14,6 +14,12 @@
                 <a class="page-control page-number" href="{% querystring page=number %}{{ pagination_anchor }}" aria-label="Page {{ number }}">{{ number }}</a>
             {% endif %}
         {% endfor %}
+        {% with last_visible=page_numbers|last last_page=page.paginator.num_pages %}
+            {% if last_visible < last_page %}
+                {% if last_visible|add:1 < last_page %}<span class="page-ellipsis" aria-hidden="true">…</span>{% endif %}
+                <a class="page-control page-number" href="{% querystring page=last_page %}{{ pagination_anchor }}" aria-label="Last page, {{ last_page }}">{{ last_page }}</a>
+            {% endif %}
+        {% endwith %}
     {% else %}
         <span class="page-counter" aria-current="page">Page <strong>{{ page.number }}</strong> of {{ page.paginator.num_pages }}</span>
     {% endif %}

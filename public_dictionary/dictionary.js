@@ -245,7 +245,8 @@ function showList(entries) {
         const links = element("div", { className: "page-links" });
         links.append(pageControl("Previous", "←", page - 1, "prev"));
         const first = Math.min(Math.max(1, page - 2), Math.max(1, pages - 4));
-        for (let number = first; number <= Math.min(first + 4, pages); number++) {
+        const lastVisible = Math.min(first + 4, pages);
+        for (let number = first; number <= lastVisible; number++) {
             const current = number === page;
             const control = element(current ? "span" : "a", {
                 text: String(number), className: "page-control page-number",
@@ -254,6 +255,17 @@ function showList(entries) {
             if (current) control.setAttribute("aria-current", "page");
             else control.href = pageHref(number);
             links.append(control);
+        }
+        if (lastVisible < pages) {
+            if (lastVisible + 1 < pages) {
+                const gap = element("span", { text: "…", className: "page-ellipsis" });
+                gap.setAttribute("aria-hidden", "true");
+                links.append(gap);
+            }
+            const last = element("a", { text: String(pages), className: "page-control page-number" });
+            last.href = pageHref(pages);
+            last.setAttribute("aria-label", `Last page, ${pages}`);
+            links.append(last);
         }
         links.append(pageControl("Next", "→", page + 1, "next"));
         const jump = element("form", { className: "page-jump" });
